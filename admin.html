@@ -1,97 +1,39 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Arena TopUp | لوحة الإدارة</title>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إدارة Arena TopUp</title><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#f8fafc;font-family:Tajawal,sans-serif}
-.wrap{width:min(1200px,94%);margin:25px auto}.panel,.stat,.login{background:#121d30;border:1px solid #263650;border-radius:16px;padding:17px;margin-bottom:16px}
-h1,h2,h3{margin-top:0}.muted{color:#9fb0c8}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.stat strong{font-size:26px;color:#86efac}.form{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
-input,select{background:#0d1728;color:#fff;border:1px solid #334155;border-radius:9px;padding:11px;font:inherit;min-width:0}
-button{border:0;border-radius:9px;padding:10px 13px;font:700 14px Tajawal;cursor:pointer;background:#22c55e;color:#06200f}
-button.secondary{background:#334155;color:white}button.danger{background:#dc2626;color:white}
-.order,.product{border:1px solid #263650;background:#17243a;padding:13px;border-radius:12px;margin:10px 0}
-.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
-.hidden{display:none}.status{padding:10px;border-radius:9px;background:#173b2b;color:#bbf7d0;margin:10px 0}
-@media(max-width:750px){.grid{grid-template-columns:1fr}.form{grid-template-columns:1fr 1fr}}
-</style></head>
-<body><main class="wrap">
-<section id="login" class="login">
-<h1>🔐 دخول الإدارة</h1><p class="muted">سجّل الدخول بحساب Firebase Authentication المخصص للإدارة.</p>
-<input id="email" type="email" placeholder="البريد الإلكتروني" autocomplete="username">
-<input id="password" type="password" placeholder="كلمة المرور" autocomplete="current-password" style="margin-top:8px">
-<div class="actions"><button id="loginBtn">تسجيل الدخول</button></div><div id="loginMsg" class="muted"></div>
-</section>
-<div id="uidBox" class="status hidden"></div>
-<section id="dashboard" class="hidden">
-<div class="row"><div><h1>لوحة تحكم Arena TopUp</h1><p id="who" class="muted"></p></div><button id="logout" class="secondary">تسجيل الخروج</button></div>
-<div class="grid">
-<div class="stat"><span class="muted">إجمالي الطلبات</span><br><strong id="ordersCount">0</strong></div>
-<div class="stat"><span class="muted">طلبات جديدة</span><br><strong id="newCount">0</strong></div>
-<div class="stat"><span class="muted">قيمة الطلبات المسجلة</span><br><strong id="revenue">0</strong></div>
-</div>
-<section class="panel"><h2>إدارة المنتجات والأسعار</h2>
-<div class="actions"><button id="seed">إضافة الباقات الافتراضية</button></div>
-<div class="form">
-<input id="pname" placeholder="اسم المنتج">
-<input id="psdg" type="number" min="1" placeholder="السعر SDG">
-<input id="pegp" type="number" min="1" placeholder="السعر EGP">
-<button id="addProduct">إضافة المنتج</button>
-</div><div id="products"></div></section>
-<section class="panel"><h2>الطلبات</h2><p class="muted">تتحدث القائمة مباشرة عند وصول طلب أو تغيّر حالته.</p><div id="orders">جارٍ التحميل…</div></section>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#e5e7eb;font-family:Tajawal,sans-serif}.wrap{max-width:1000px;margin:auto;padding:20px}h1{color:#4ade80}.panel{background:#142033;border:1px solid #2b3b52;border-radius:14px;padding:18px;margin:14px 0}input,select{background:#0b1728;color:white;border:1px solid #3a4b63;border-radius:8px;padding:11px;margin:5px;max-width:100%}button{background:#22c55e;color:#06210f;border:0;border-radius:8px;padding:10px 15px;font:700 15px Tajawal;margin:5px;cursor:pointer}.danger{background:#ef4444;color:white}.muted{color:#9aabc0}.row{display:flex;flex-wrap:wrap;gap:8px}.row input{flex:1;min-width:130px}table{width:100%;border-collapse:collapse;min-width:600px}td,th{padding:10px;border-bottom:1px solid #34445a;text-align:right} .scroll{overflow:auto}.hidden{display:none}.msg{color:#fbbf24}
+</style></head><body><main class="wrap"><h1>🎮 Arena TopUp — لوحة الإدارة</h1>
+<section id="login" class="panel"><h2>تسجيل دخول المدير</h2><input id="email" type="email" placeholder="البريد الإلكتروني"><input id="password" type="password" placeholder="كلمة المرور"><button id="loginBtn">دخول</button><p id="loginMsg" class="msg"></p></section>
+<section id="app" class="hidden">
+<div class="panel row"><strong id="who"></strong><button id="logout" class="danger">تسجيل خروج</button></div>
+<section class="panel"><h2>إضافة / تعديل منتج</h2><div class="row"><input id="name" placeholder="اسم الباقة"><input id="sdg" type="number" min="0" placeholder="السعر SDG"><input id="egp" type="number" min="0" placeholder="السعر EGP"><input id="pid" type="hidden"></div><button id="saveProduct">حفظ المنتج</button><button id="clearProduct">تفريغ الحقول</button><p id="productMsg" class="msg"></p></section>
+<section class="panel"><h2>المنتجات</h2><div id="products" class="scroll">جارٍ التحميل...</div></section>
+<section class="panel"><h2>الطلبات</h2><div id="orders" class="scroll">جارٍ التحميل...</div></section>
 </section></main>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
-import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
-import {getFirestore,collection,doc,getDoc,getDocs,addDoc,deleteDoc,updateDoc,onSnapshot,query,orderBy,serverTimestamp} from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
-const firebaseConfig={apiKey:"AIzaSyDBMEwuXyyr3eiz1sL99oh-4sZDI8Sf5ck",authDomain:"arenatopup09.firebaseapp.com",projectId:"arenatopup09",storageBucket:"arenatopup09.firebasestorage.app",messagingSenderId:"26967872918",appId:"1:26967872918:web:da333cb50f309922b579b7",measurementId:"G-EDMNC8RSBK"};
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
-const $=id=>document.getElementById(id);let stopOrders=null,stopProducts=null;
-const starter=[["110 جوهرة",3600,55],["231 جوهرة",7500,115],["583 جوهرة",18000,280],["1180 جوهرة",35500,550],["2420 جوهرة",70500,1100],["عضوية أسبوعية",8600,120],["عضوية شهرية",40500,530]];
-function msg(t){$("loginMsg").textContent=t}
-$("loginBtn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);msg("تم تسجيل الدخول.");}catch(e){msg("تعذر تسجيل الدخول: "+e.message)}};
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
+import {getFirestore,collection,addDoc,getDocs,doc,updateDoc,deleteDoc,query,orderBy,limit,serverTimestamp} from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyDBMEwuXyyr3eiz1sL99oh-4sZDI8Sf5ck",
+  authDomain: "arenatopup09.firebaseapp.com",
+  projectId: "arenatopup09",
+  storageBucket: "arenatopup09.firebasestorage.app",
+  messagingSenderId: "26967872918",
+  appId: "1:26967872918:web:da333cb50f309922b579b7",
+  measurementId: "G-EDMNC8RSBK"
+};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("loginBtn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);$("loginMsg").textContent="تم تسجيل الدخول";}catch(e){$("loginMsg").textContent="تعذر الدخول: "+e.message}};
 $("logout").onclick=()=>signOut(auth);
-onAuthStateChanged(auth,async user=>{
- if(stopOrders)stopOrders();if(stopProducts)stopProducts();
- if(!user){$("login").classList.remove("hidden");$("dashboard").classList.add("hidden");return;}
- $("who").textContent=user.email||"حساب الإدارة";
- const adminRef=doc(db,"admins",user.uid);let adminSnap;
- try{adminSnap=await getDoc(adminRef)}catch(e){msg("تعذر التحقق من صلاحية الإدارة: "+e.message);return;}
- if(!adminSnap.exists()||adminSnap.data().active!==true){
-  $("login").classList.remove("hidden");$("dashboard").classList.add("hidden");
-  $("uidBox").classList.remove("hidden");$("uidBox").textContent="هذا الحساب لم يُمنح صلاحية الإدارة بعد. UID الخاص بك: "+user.uid+" — انسخه وأنشئ مستنداً في Firestore: admins / "+user.uid وبداخله active = true. ثم أعد تحميل الصفحة.";
-  await signOut(auth);return;
- }
- $("login").classList.add("hidden");$("dashboard").classList.remove("hidden");$("uidBox").classList.add("hidden");
- listenOrders();listenProducts();
-});
-function listenOrders(){
- stopOrders=onSnapshot(query(collection(db,"orders"),orderBy("createdAt","desc")),(snap)=>{
-  let html="",rev=0,newCount=0;
-  snap.forEach(d=>{const x=d.data();const val=Number(x.total||0);rev+=val;if(x.status==="new"||!x.status)newCount++;
-   const items=Array.isArray(x.items)?x.items.map(i=>i.name).join("، "):"";
-   html+=`<article class="order"><div class="row"><b>طلب #${d.id.slice(0,8)}</b><b>${x.status||"new"}</b></div>
-   <p>الباقات: ${esc(items)}</p><p>Player ID: ${esc(x.playerID||"—")} | الدفع: ${esc(x.payment||"—")}</p>
-   <p>الإجمالي: ${val.toLocaleString("en-US")} ${esc(x.currency||"")}</p><p class="muted">${x.notes?("ملاحظات: "+esc(x.notes)):""}</p>
-   <div class="actions"><button data-status="${d.id}" data-value="processing">قيد التنفيذ</button><button data-status="${d.id}" data-value="completed">تم التنفيذ</button><button class="secondary" data-status="${d.id}" data-value="cancelled">إلغاء</button><button class="danger" data-delete="${d.id}">حذف</button></div></article>`;
-  });
-  $("orders").innerHTML=html||'<p class="muted">لا توجد طلبات حتى الآن.</p>';
-  $("ordersCount").textContent=snap.size;$("newCount").textContent=newCount;$("revenue").textContent=rev.toLocaleString("en-US");
-  $("orders").querySelectorAll("[data-status]").forEach(b=>b.onclick=()=>updateDoc(doc(db,"orders",b.dataset.status),{status:b.dataset.value,updatedAt:serverTimestamp()}));
-  $("orders").querySelectorAll("[data-delete]").forEach(b=>b.onclick=async()=>{if(confirm("هل تريد حذف هذا الطلب؟"))await deleteDoc(doc(db,"orders",b.dataset.delete));});
- },e=>{$("orders").textContent="خطأ في تحميل الطلبات: "+e.message;});
-}
-function listenProducts(){
- stopProducts=onSnapshot(query(collection(db,"products"),orderBy("name")),(snap)=>{
-  $("products").innerHTML=snap.docs.map(d=>{const p=d.data();return `<article class="product"><b>${esc(p.name)}</b><p>SDG: ${p.sdg} | EGP: ${p.egp} | ${p.active===false?"مخفي":"نشط"}</p><div class="actions"><button data-edit="${d.id}">تعديل السعر</button><button class="secondary" data-toggle="${d.id}" data-active="${p.active!==false}">${p.active===false?"إظهار":"إخفاء"}</button><button class="danger" data-pdel="${d.id}">حذف</button></div></article>`}).join("")||'<p class="muted">لا توجد منتجات.</p>';
-  $("products").querySelectorAll("[data-edit]").forEach(b=>b.onclick=async()=>{const s=prompt("السعر الجديد بالجنيه السوداني؟");if(s===null)return;const e=prompt("السعر الجديد بالجنيه المصري؟");if(e===null)return;if(Number(s)<=0||Number(e)<=0)return alert("أدخل أسعاراً صحيحة.");await updateDoc(doc(db,"products",b.dataset.edit),{sdg:Number(s),egp:Number(e),updatedAt:serverTimestamp()});});
-  $("products").querySelectorAll("[data-toggle]").forEach(b=>b.onclick=()=>updateDoc(doc(db,"products",b.dataset.toggle),{active:b.dataset.active==="true"?false:true}));
-  $("products").querySelectorAll("[data-pdel]").forEach(b=>b.onclick=async()=>{if(confirm("حذف المنتج؟"))await deleteDoc(doc(db,"products",b.dataset.pdel));});
- },e=>{$("products").textContent="خطأ في تحميل المنتجات: "+e.message;});
-}
-$("addProduct").onclick=async()=>{const name=$("pname").value.trim(),sdg=Number($("psdg").value),egp=Number($("pegp").value);if(!name||sdg<=0||egp<=0)return alert("أكمل الاسم والسعرين بشكل صحيح.");await addDoc(collection(db,"products"),{name,sdg,egp,active:true,createdAt:serverTimestamp()});$("pname").value=$("psdg").value=$("pegp").value="";};
-$("seed").onclick=async()=>{if(!confirm("إضافة الباقات الافتراضية؟ لن تُضاف أسماء موجودة بالفعل."))return;const snap=await getDocs(collection(db,"products"));const names=new Set(snap.docs.map(d=>d.data().name));for(const [name,sdg,egp] of starter)if(!names.has(name))await addDoc(collection(db,"products"),{name,sdg,egp,active:true,createdAt:serverTimestamp()});alert("تمت إضافة الباقات غير الموجودة.");};
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+onAuthStateChanged(auth,async user=>{if(user){$("login").classList.add("hidden");$("app").classList.remove("hidden");$("who").textContent="مسجل الدخول: "+user.email;await refresh()}else{$("app").classList.add("hidden");$("login").classList.remove("hidden")}});
+async function refresh(){await loadProducts();await loadOrders()}
+async function loadProducts(){const s=await getDocs(collection(db,"products"));$("products").innerHTML=s.empty?"لا توجد منتجات بعد. أضف أول منتج من الأعلى.":`<table><tr><th>الاسم</th><th>SDG</th><th>EGP</th><th>الحالة</th><th>إجراء</th></tr>${s.docs.map(d=>{let p=d.data();return `<tr><td>${esc(p.name)}</td><td>${p.sdg}</td><td>${p.egp}</td><td>${p.active===false?"مخفي":"ظاهر"}</td><td><button data-edit="${d.id}">تعديل</button><button class="danger" data-del="${d.id}">حذف</button><button data-toggle="${d.id}" data-active="${p.active!==false}">${p.active===false?"إظهار":"إخفاء"}</button></td></tr>`}).join("")}</table>`;
+$("products").querySelectorAll("[data-edit]").forEach(b=>b.onclick=async()=>{const d=await import("https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js");const snap=await d.getDoc(doc(db,"products",b.dataset.edit));const p=snap.data();$("pid").value=b.dataset.edit;$("name").value=p.name;$("sdg").value=p.sdg;$("egp").value=p.egp});
+$("products").querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(confirm("حذف المنتج؟")){await deleteDoc(doc(db,"products",b.dataset.del));await loadProducts()}});
+$("products").querySelectorAll("[data-toggle]").forEach(b=>b.onclick=async()=>{await updateDoc(doc(db,"products",b.dataset.toggle),{active:b.dataset.active!=="true"});await loadProducts()})}
+$("saveProduct").onclick=async()=>{const name=$("name").value.trim(),sdg=Number($("sdg").value),egp=Number($("egp").value),id=$("pid").value;if(!name||sdg<0||egp<0||$("sdg").value===""||$("egp").value===""){$("productMsg").textContent="أكمل الاسم والسعرين.";return}try{if(id)await updateDoc(doc(db,"products",id),{name,sdg,egp,active:true,updatedAt:serverTimestamp()});else await addDoc(collection(db,"products"),{name,sdg,egp,active:true,createdAt:serverTimestamp()});$("productMsg").textContent="تم الحفظ.";clear();await loadProducts()}catch(e){$("productMsg").textContent="فشل الحفظ: "+e.message}};
+function clear(){$("pid").value="";$("name").value="";$("sdg").value="";$("egp").value=""}$("clearProduct").onclick=clear;
+async function loadOrders(){const s=await getDocs(query(collection(db,"orders"),orderBy("createdAt","desc"),limit(100)));$("orders").innerHTML=s.empty?"لا توجد طلبات حتى الآن.":`<table><tr><th>رقم الطلب</th><th>Player ID</th><th>الإجمالي</th><th>الدفع</th><th>الحالة</th><th>تحديث</th></tr>${s.docs.map(d=>{const o=d.data();return `<tr><td>${d.id}</td><td>${esc(o.playerID)}</td><td>${esc(o.total)} ${esc(o.currency)}</td><td>${esc(o.payment)}</td><td>${esc(o.status)}</td><td><select data-status="${d.id}"><option ${o.status==="جديد"?"selected":""}>جديد</option><option ${o.status==="قيد التنفيذ"?"selected":""}>قيد التنفيذ</option><option ${o.status==="مكتمل"?"selected":""}>مكتمل</option><option ${o.status==="ملغي"?"selected":""}>ملغي</option></select></td></tr>`}).join("")}</table>`;$("orders").querySelectorAll("[data-status]").forEach(sel=>sel.onchange=async()=>{await updateDoc(doc(db,"orders",sel.dataset.status),{status:sel.value});})}
 </script></body></html>

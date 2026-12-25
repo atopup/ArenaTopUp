@@ -1,73 +1,43 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Arena TopUp | شحن ألعاب</title>
-<meta name="description" content="Arena TopUp لشحن الألعاب والبطاقات الرقمية. اختر باقتك وأرسل طلبك بسهولة.">
+<meta name="description" content="Arena TopUp لشحن الألعاب والبطاقات بسرعة وسهولة.">
 <meta name="theme-color" content="#101827">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b1220;--panel:#121d30;--panel2:#18263d;--line:#263650;--text:#f8fafc;--muted:#9fb0c8;--green:#22c55e;--green2:#16a34a;--red:#ef4444}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#17304a 0,transparent 32%),var(--bg);color:var(--text);font-family:Tajawal,sans-serif}
-header{padding:30px 16px;text-align:center;background:linear-gradient(120deg,#101827,#172b3d);border-bottom:1px solid var(--line)}
-.logo{font-size:30px;font-weight:900;color:#4ade80}.sub{color:var(--muted);margin-top:5px}
-.wrap{width:min(1100px,94%);margin:22px auto}.hero{padding:24px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(120deg,#142238,#101827);margin-bottom:18px}
-.hero h2{margin:0 0 8px;font-size:25px}.hero p{margin:0;color:var(--muted)}
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.toolbar input,.toolbar select,.field{background:#0d1728;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px;font:inherit;min-width:0}
-.toolbar input{flex:1}.toolbar select{width:130px}
-.layout{display:grid;grid-template-columns:1.35fr .8fr;gap:18px;align-items:start}
-.section,.cart{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px}
-.section h3,.cart h3{margin:0 0 14px}
-.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.product{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:15px;display:flex;flex-direction:column;gap:10px}
-.product strong{font-size:17px}.price{color:#86efac;font-weight:800}
-button,.btn{border:0;border-radius:10px;padding:11px 14px;background:var(--green);color:#06200f;font:700 15px Tajawal;cursor:pointer;text-decoration:none;text-align:center}
-button:hover,.btn:hover{background:#4ade80}.muted{color:var(--muted)}.cart{position:sticky;top:12px}
-.cart-line{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
-.cart-line button{padding:3px 9px;background:#334155;color:white}
-.total{font-size:19px;color:#86efac;font-weight:900;margin:15px 0}
-.fields{display:grid;gap:9px}.field{width:100%}
-.send{display:block;width:100%;margin-top:12px;background:#22c55e}
-.note{font-size:13px;color:var(--muted);line-height:1.7;margin-top:10px}
-.status{padding:11px;border-radius:10px;margin:10px 0;display:none}.ok{display:block;background:#123b2b;color:#bbf7d0}.err{display:block;background:#431b24;color:#fecdd3}
-footer{text-align:center;color:#71829c;padding:25px;font-size:13px}
-@media(max-width:760px){.layout{grid-template-columns:1fr}.products{grid-template-columns:1fr 1fr}.cart{position:static}}
-@media(max-width:420px){.products{grid-template-columns:1fr}}
-</style>
-</head>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#e5e7eb;font-family:Tajawal,sans-serif}
+header{padding:30px 16px;text-align:center;background:linear-gradient(120deg,#101827,#18283a);border-bottom:2px solid #22c55e}
+h1{margin:0;color:#4ade80;font-size:34px}.sub{color:#aab7c8;margin-top:6px}.wrap{max-width:850px;margin:auto;padding:18px}
+.hero{text-align:center;padding:18px 5px}.hero h2{font-size:24px}.green{color:#4ade80}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.tools input,.tools select,.cart input,.cart select{min-width:0;flex:1;padding:12px;border:1px solid #334155;border-radius:10px;background:#172235;color:#fff;font:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.product,.cart,.feature{background:#131f31;border:1px solid #25354b;border-radius:15px;padding:16px}
+.product{display:flex;align-items:center;justify-content:space-between;gap:10px}.product b{display:block;font-size:18px}.muted{color:#9caec2;font-size:13px}
+button,.btn{border:0;border-radius:10px;padding:11px 16px;background:#22c55e;color:#05210f;font:700 15px Tajawal;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}.cart{margin-top:20px}.cart h2{margin-top:0}.cart input,.cart select{display:block;width:100%;margin:9px 0}
+.total{font-weight:800;color:#4ade80;font-size:20px;margin:14px 0}.line{padding:8px 0;border-bottom:1px solid #29384d}
+.status{margin-top:10px;color:#fbbf24}.features{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:18px 0}.feature{text-align:center}
+footer{text-align:center;color:#718096;padding:25px;font-size:13px}a{color:#86efac}
+</style></head>
 <body>
-<header><div class="logo">🎮 Arena TopUp</div><div class="sub">شحن ألعاب وبطاقات رقمية بسهولة</div></header>
+<header><h1>🎮 Arena TopUp</h1><div class="sub">شحن ألعاب وبطاقات — سريع وسهل</div></header>
 <main class="wrap">
-<section class="hero"><h2>اشحن لعبتك في خطوات بسيطة</h2><p>اختر الباقة، أدخل رقم اللاعب، ثم أرسل طلبك. سيتم حفظ الطلب في النظام قبل فتح واتساب.</p></section>
-<div class="toolbar">
-<input id="search" type="search" placeholder="ابحث عن باقة أو عضوية…">
-<select id="currency" aria-label="العملة"><option value="SDG">SDG</option><option value="EGP">EGP</option></select>
-</div>
-<div class="layout">
-<section class="section"><h3>الباقات المتاحة</h3><div id="products" class="products"><p class="muted">جارٍ تحميل المنتجات…</p></div></section>
-<aside class="cart">
-<h3>🛒 سلة الطلب</h3><div id="cartItems" class="muted">السلة فارغة.</div>
-<div id="total" class="total">الإجمالي: 0 SDG</div>
-<div class="fields">
-<input class="field" id="playerID" placeholder="Player ID" maxlength="60" autocomplete="off">
-<select class="field" id="payment"><option>بنكك</option><option>ماي كاشي</option><option>برافو</option><option>فوري</option><option>أوكاش</option></select>
-<input class="field" id="notes" placeholder="ملاحظات (اختياري)" maxlength="300">
-</div>
-<div id="message" class="status" role="status"></div>
-<button class="send" id="sendBtn">تأكيد الطلب وإرساله عبر واتساب</button>
-<p class="note">لا تشارك كلمة مرور حساب اللعبة. نحتاج فقط إلى Player ID لإتمام طلب الشحن.</p>
-</aside>
-</div>
-</main>
-<footer>© <span id="year"></span> Arena TopUp — جميع الحقوق محفوظة</footer>
-
+<section class="hero"><h2>اختَر باقتك واشحن <span class="green">بسهولة</span></h2><div class="muted">اختر العملة، أضف الباقات للسلة، ثم أرسل طلبك.</div></section>
+<div class="features"><div class="feature">⚡ خدمة طلبات سهلة</div><div class="feature">🔒 لا نطلب كلمة مرور اللعبة</div></div>
+<div class="tools"><select id="currency"><option value="SDG">الجنيه السوداني SDG</option><option value="EGP">الجنيه المصري EGP</option></select><input id="search" placeholder="ابحث عن باقة..."></div>
+<div id="products" class="grid"><p class="muted">جارٍ تحميل المنتجات...</p></div>
+<section class="cart">
+<h2>🛒 سلة الطلبات</h2><div id="cartItems" class="muted">السلة فارغة</div><div id="total" class="total">الإجمالي: 0 SDG</div>
+<input id="playerId" placeholder="Player ID" maxlength="80">
+<select id="payment"><option>بنكك</option><option>ماي كاشي</option><option>برافو</option><option>فوري</option><option>أوكاش</option></select>
+<input id="notes" placeholder="ملاحظات إضافية (اختياري)" maxlength="300">
+<button id="send" style="width:100%">حفظ الطلب والمتابعة إلى واتساب</button><div id="status" class="status" role="status"></div>
+</section></main>
+<footer>© <span id="year"></span> Arena TopUp</footer>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
-import { getFirestore, collection, getDocs, addDoc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
-import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-analytics.js";
-
+import { getFirestore, collection, getDocs, addDoc, serverTimestamp, query, where } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
 const firebaseConfig = {
   apiKey: "AIzaSyDBMEwuXyyr3eiz1sL99oh-4sZDI8Sf5ck",
   authDomain: "arenatopup09.firebaseapp.com",
@@ -78,64 +48,44 @@ const firebaseConfig = {
   measurementId: "G-EDMNC8RSBK"
 };
 const app=initializeApp(firebaseConfig), db=getFirestore(app);
-try { if(await isSupported()) getAnalytics(app); } catch(e) { console.info("Analytics unavailable in this browser",e); }
-
-const starter=[
- {name:"110 جوهرة",sdg:3600,egp:55,active:true},
- {name:"231 جوهرة",sdg:7500,egp:115,active:true},
- {name:"583 جوهرة",sdg:18000,egp:280,active:true},
- {name:"1180 جوهرة",sdg:35500,egp:550,active:true},
- {name:"2420 جوهرة",sdg:70500,egp:1100,active:true},
- {name:"عضوية أسبوعية",sdg:8600,egp:120,active:true},
- {name:"عضوية شهرية",sdg:40500,egp:530,active:true}
-];
-let products=[],cart=[];
+const defaults=[
+{name:"110 جوهرة",sdg:3600,egp:55,active:true},{name:"231 جوهرة",sdg:7500,egp:115,active:true},
+{name:"583 جوهرة",sdg:18000,egp:280,active:true},{name:"1180 جوهرة",sdg:35500,egp:550,active:true},
+{name:"2420 جوهرة",sdg:70500,egp:1100,active:true},{name:"عضوية أسبوعية",sdg:8600,egp:120,active:true},
+{name:"عضوية شهرية",sdg:40500,egp:530,active:true}];
+let products=defaults,cart=[];
 const $=id=>document.getElementById(id);
-const money=n=>Number(n||0).toLocaleString("en-US");
-function show(text,type="ok"){ $("message").textContent=text;$("message").className="status "+(type==="err"?"err":"ok"); }
-function currency(){return $("currency").value}
-function price(p){return currency()==="SDG"?p.sdg:p.egp}
+function money(n){return Number(n||0).toLocaleString("en-US")}
 function renderProducts(){
- const term=$("search").value.trim().toLowerCase();
+ const cur=$("currency").value, term=$("search").value.trim().toLowerCase();
  const shown=products.filter(p=>p.active!==false && p.name.toLowerCase().includes(term));
- $("products").innerHTML=shown.length?shown.map(p=>`<article class="product"><strong>${escapeHtml(p.name)}</strong><span class="price">${money(price(p))} ${currency()}</span><button data-add="${escapeHtml(p.id)}">أضف للسلة</button></article>`).join(""):'<p class="muted">لا توجد منتجات مطابقة حالياً.</p>';
- $("products").querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>{const p=products.find(x=>x.id===b.dataset.add);if(p){cart.push({id:p.id,name:p.name,sdg:Number(p.sdg),egp:Number(p.egp)});renderCart();}}));
+ $("products").innerHTML=shown.length?shown.map((p,i)=>`<article class="product"><div><b>${escapeHtml(p.name)}</b><span class="muted">${money(cur==="SDG"?p.sdg:p.egp)} ${cur}</span></div><button data-index="${i}">إضافة</button></article>`).join(""):'<p class="muted">لا توجد باقات مطابقة.</p>';
+ $("products").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{const p=shown[Number(b.dataset.index)];cart.push({...p});renderCart()}));
 }
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function renderCart(){
- $("cartItems").innerHTML=cart.length?cart.map((p,i)=>`<div class="cart-line"><span>${escapeHtml(p.name)}</span><span>${money(price(p))} ${currency()} <button data-remove="${i}" aria-label="حذف">×</button></span></div>`).join(""):"السلة فارغة.";
- $("cartItems").querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{cart.splice(Number(b.dataset.remove),1);renderCart();}));
- const total=cart.reduce((s,p)=>s+Number(currency()==="SDG"?p.sdg:p.egp),0);
- $("total").textContent=`الإجمالي: ${money(total)} ${currency()}`;
+ const cur=$("currency").value;let sum=0;
+ $("cartItems").innerHTML=cart.length?cart.map((p,i)=>{sum+=Number(cur==="SDG"?p.sdg:p.egp);return `<div class="line">${escapeHtml(p.name)} — ${money(cur==="SDG"?p.sdg:p.egp)} ${cur} <button data-remove="${i}" style="float:left;padding:4px 9px">حذف</button></div>`}).join(""):"السلة فارغة";
+ $("cartItems").querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{cart.splice(+b.dataset.remove,1);renderCart()}));
+ $("total").textContent=`الإجمالي: ${money(sum)} ${cur}`;return sum;
 }
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-async function loadProducts(){
+$("currency").addEventListener("change",()=>{renderProducts();renderCart()});$("search").addEventListener("input",renderProducts);
+$("send").addEventListener("click",async()=>{
+ const id=$("playerId").value.trim(),payment=$("payment").value,notes=$("notes").value.trim(),cur=$("currency").value;
+ if(!cart.length){$("status").textContent="أضف باقة واحدة على الأقل.";return}
+ if(!id){$("status").textContent="أدخل Player ID أولاً.";return}
+ const total=renderCart();$("send").disabled=true;$("status").textContent="جارٍ حفظ الطلب...";
  try{
-  const snap=await getDocs(query(collection(db,"products"),orderBy("name")));
-  products=snap.docs.map(d=>({id:d.id,...d.data()}));
-  if(!products.length){$("products").innerHTML='<p class="muted">لم تُضف منتجات بعد. افتح لوحة التحكم واضغط «إضافة الباقات الافتراضية».</p>';return;}
-  renderProducts();
- }catch(e){console.error(e);$("products").innerHTML='<p class="muted">تعذر تحميل المنتجات. تحقق من إعداد Firestore Rules واتصال Firebase.</p>';}
-}
-$("search").addEventListener("input",renderProducts);
-$("currency").addEventListener("change",()=>{renderProducts();renderCart();});
-$("sendBtn").addEventListener("click",async()=>{
- const id=$("playerID").value.trim(),payment=$("payment").value,notes=$("notes").value.trim();
- if(!cart.length){show("أضف باقة واحدة على الأقل إلى السلة.","err");return;}
- if(!/^[A-Za-z0-9_-]{4,60}$/.test(id)){show("أدخل Player ID صحيحاً (4 إلى 60 حرفاً أو رقماً).","err");return;}
- const cur=currency(),total=cart.reduce((s,p)=>s+Number(cur==="SDG"?p.sdg:p.egp),0);
- const items=cart.map(p=>({productId:p.id,name:p.name,sdg:p.sdg,egp:p.egp}));
- const btn=$("sendBtn");btn.disabled=true;btn.textContent="جارٍ حفظ الطلب…";
- try{
-  const ref=await addDoc(collection(db,"orders"),{items,playerID:id,payment,notes,currency:cur,total,status:"new",createdAt:serverTimestamp()});
-  const lines=items.map(x=>`• ${x.name}`).join("\n");
-  const msg=`طلب جديد من Arena TopUp\nرقم الطلب: ${ref.id}\nالباقات:\n${lines}\nالعملة: ${cur}\nالإجمالي: ${money(total)} ${cur}\nPlayer ID: ${id}\nطريقة الدفع: ${payment}\nملاحظات: ${notes||"لا توجد"}`;
-  window.open("https://wa.me/201035179385?text="+encodeURIComponent(msg),"_blank","noopener,noreferrer");
-  cart=[];renderCart();$("playerID").value="";$("notes").value="";
-  show(`تم حفظ الطلب بنجاح. رقم الطلب: ${ref.id}`);
- }catch(e){console.error(e);show("لم يتم حفظ الطلب. تحقق من قواعد Firestore والاتصال ثم حاول مجدداً.","err");}
- finally{btn.disabled=false;btn.textContent="تأكيد الطلب وإرساله عبر واتساب";}
+  const order={items:cart.map(p=>({name:p.name,sdg:Number(p.sdg),egp:Number(p.egp)})),playerID:id,payment,notes,currency:cur,total,status:"جديد",createdAt:serverTimestamp()};
+  const ref=await addDoc(collection(db,"orders"),order);
+  const lines=cart.map(p=>`- ${p.name}: ${money(cur==="SDG"?p.sdg:p.egp)} ${cur}`).join("\n");
+  const msg=`طلب جديد من Arena TopUp\nرقم الطلب: ${ref.id}\n${lines}\nالإجمالي: ${money(total)} ${cur}\nPlayer ID: ${id}\nطريقة الدفع: ${payment}\nملاحظات: ${notes}`;
+  $("status").textContent="تم حفظ الطلب. جارٍ فتح واتساب...";
+  window.open("https://wa.me/201035179385?text="+encodeURIComponent(msg),"_blank","noopener");
+  cart=[];renderCart();$("playerId").value="";$("notes").value="";
+ }catch(e){console.error(e);$("status").textContent="تعذر حفظ الطلب. تحقق من قواعد Firestore واتصال الإنترنت."}
+ finally{$("send").disabled=false}
 });
-$("year").textContent=new Date().getFullYear();
-loadProducts();
-</script>
-</body></html>
+try{const snap=await getDocs(query(collection(db,"products"),where("active","==",true)));if(!snap.empty)products=snap.docs.map(d=>({id:d.id,...d.data()}));}catch(e){console.warn("Products fallback:",e)}
+$("year").textContent=new Date().getFullYear();renderProducts();renderCart();
+</script></body></html>
