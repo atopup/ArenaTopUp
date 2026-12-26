@@ -70,6 +70,4 @@ const productBox=$("products");if(productBox){const addFavs=()=>productBox.query
  links.forEach(a=>a.addEventListener("click",e=>{e.preventDefault();showPage(a.dataset.page)}));
  const initial=location.hash.startsWith("#page-")?location.hash.slice(6):"home";showPage(initial,false);
  window.addEventListener("hashchange",()=>{if(location.hash.startsWith("#page-"))showPage(location.hash.slice(6),false)});
- const accountLink=document.getElementById("sidebarAccount");
- if(accountLink)accountLink.addEventListener("click",e=>{e.preventDefault();document.getElementById("accountDialog")?.showModal()});
 })();
