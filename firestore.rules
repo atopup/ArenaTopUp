@@ -170,7 +170,8 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time;
       allow delete: if false;
     }
-\n
+
+
     match /loyaltyLedger/{entryId} {
       allow read: if isStoreAdmin() || (verifiedCustomer() && resource.data.userId == request.auth.uid);
       allow create: if isStoreAdmin()
@@ -182,7 +183,8 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
       allow update, delete: if false;
     }
-\n    match /{document=**} {
+
+match /{document=**} {
       allow read, write: if false;
     }
   }
