@@ -170,6 +170,18 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time;
       allow delete: if false;
     }
+\n
+    match /loyaltyLedger/{entryId} {
+      allow read: if isStoreAdmin() || (verifiedCustomer() && resource.data.userId == request.auth.uid);
+      allow create: if isStoreAdmin()
+        && request.resource.data.keys().hasOnly(['userId','orderId','points','createdAt'])
+        && request.resource.data.userId is string
+        && request.resource.data.orderId is string
+        && request.resource.data.points is int
+        && request.resource.data.points == 10
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
 \n    match /{document=**} {
       allow read, write: if false;
     }
