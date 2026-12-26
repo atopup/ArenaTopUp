@@ -100,7 +100,7 @@ exports.createOrder = onCall(
         createdAt: FieldValue.serverTimestamp()
       });
 
-      return { orderId: orderRef.id, orderNumber, total, currency };
+      return { orderId: orderRef.id, orderNumber, total, currency, items: pricedItems };
     });
 
     return result;
