@@ -119,7 +119,7 @@ service cloud.firestore {
 
       allow update: if isStoreAdmin()
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['status', 'updatedAt', 'paymentStatus', 'paymentReviewedAt'])
+          .hasOnly(['status', 'updatedAt', 'paymentStatus', 'paymentReviewedAt', 'pointsAwarded', 'pointsAwardedAt'])
         && request.resource.data.status in ['new', 'processing', 'completed', 'cancelled']
         && (!request.resource.data.keys().hasAny(['paymentStatus'])
             || request.resource.data.paymentStatus in ['awaiting_review', 'approved', 'rejected'])
@@ -127,13 +127,50 @@ service cloud.firestore {
             || !request.resource.data.keys().hasAny(['paymentStatus'])
             || request.resource.data.paymentStatus == 'approved')
         && request.resource.data.updatedAt == request.time
-        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['paymentReviewedAt'])
-            || request.resource.data.paymentReviewedAt == request.time);
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['paymentReviewedAt']) || request.resource.data.paymentReviewedAt == request.time)
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['pointsAwardedAt']) || request.resource.data.pointsAwardedAt == request.time)
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['pointsAwarded']) || (request.resource.data.pointsAwarded == true && resource.data.paymentStatus == 'approved'));
 
       allow delete: if false;
     }
 
-    match /{document=**} {
+
+    match /userProfiles/{uid} {
+      allow read: if isStoreAdmin() || (verifiedCustomer() && request.auth.uid == uid);
+      allow create: if verifiedCustomer() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name','favorites','points','createdAt','updatedAt'])
+        && (!request.resource.data.keys().hasAny(['points']) || request.resource.data.points == 0);
+      allow update: if isStoreAdmin()
+        || (verifiedCustomer() && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','favorites','updatedAt'])
+          && (!request.resource.data.keys().hasAny(['name']) || (request.resource.data.name is string && request.resource.data.name.size() <= 80))
+          && (!request.resource.data.keys().hasAny(['favorites']) || (request.resource.data.favorites is list && request.resource.data.favorites.size() <= 100)));
+      allow delete: if false;
+    }
+    match /userNotifications/{uid}/items/{notificationId} {
+      allow read: if isStoreAdmin() || (verifiedCustomer() && request.auth.uid == uid);
+      allow create, delete: if isStoreAdmin();
+      allow update: if verifiedCustomer() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+        && request.resource.data.read is bool;
+    }
+    match /supportTickets/{ticketId} {
+      allow create: if verifiedCustomer()
+        && request.resource.data.keys().hasOnly(['userId','email','subject','message','status','createdAt'])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.subject is string && request.resource.data.subject.size() >= 3 && request.resource.data.subject.size() <= 100
+        && request.resource.data.message is string && request.resource.data.message.size() >= 10 && request.resource.data.message.size() <= 1000
+        && request.resource.data.status == 'open' && request.resource.data.createdAt == request.time;
+      allow read: if isStoreAdmin() || (verifiedCustomer() && resource.data.userId == request.auth.uid);
+      allow update: if isStoreAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reply','updatedAt'])
+        && request.resource.data.status in ['open','answered','closed']
+        && (!request.resource.data.keys().hasAny(['reply']) || (request.resource.data.reply is string && request.resource.data.reply.size() <= 1500))
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+\n    match /{document=**} {
       allow read, write: if false;
     }
   }
