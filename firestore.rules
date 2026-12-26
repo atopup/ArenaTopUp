@@ -137,7 +137,7 @@ service cloud.firestore {
 
     match /userProfiles/{uid} {
       allow read: if isStoreAdmin() || (verifiedCustomer() && request.auth.uid == uid);
-      allow create: if verifiedCustomer() && request.auth.uid == uid
+      allow create: if (isStoreAdmin() || (verifiedCustomer() && request.auth.uid == uid))
         && request.resource.data.keys().hasOnly(['name','favorites','points','createdAt','updatedAt'])
         && (!request.resource.data.keys().hasAny(['points']) || request.resource.data.points == 0);
       allow update: if isStoreAdmin()
