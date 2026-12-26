@@ -5,6 +5,10 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function verifiedCustomer() {
+      return signedIn() && request.auth.token.email_verified == true;
+    }
+
     function isStoreAdmin() {
       return signedIn()
         && request.auth.token.email == "sudanstore09@gmail.com"
@@ -74,7 +78,7 @@ service cloud.firestore {
     }
 
     match /orders/{orderId} {
-      allow create: if signedIn()
+      allow create: if verifiedCustomer()
         && request.resource.data.keys().hasAll([
           'userId', 'customerEmail', 'items', 'playerID', 'payment',
           'notes', 'currency', 'total', 'status', 'createdAt'
@@ -100,7 +104,7 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
 
       allow read: if isStoreAdmin()
-        || (signedIn() && resource.data.userId == request.auth.uid);
+        || (verifiedCustomer() && resource.data.userId == request.auth.uid);
 
       allow update: if isStoreAdmin()
         && request.resource.data.diff(resource.data).affectedKeys()
