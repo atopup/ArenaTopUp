@@ -21,12 +21,12 @@ td,th{padding:12px;border-color:#493b20}
 <div class="panel row"><strong id="who"></strong><button id="logout" class="danger">تسجيل خروج</button></div>
 <section class="panel"><h2>إضافة / تعديل منتج</h2><div class="row"><input id="name" placeholder="اسم الباقة"><input id="sdg" type="number" min="1" step="1" placeholder="السعر SDG"><input id="egp" type="number" min="1" step="1" placeholder="السعر EGP"><input id="pid" type="hidden"></div><button id="saveProduct">حفظ المنتج</button><button id="clearProduct">تفريغ الحقول</button><p id="productMsg" class="msg"></p></section>
 <section class="panel"><h2>المنتجات</h2><div id="products" class="scroll">جارٍ التحميل...</div></section>
-<section class="panel"><h2>الطلبات</h2><div id="orders" class="scroll">جارٍ التحميل...</div></section>
+<section class="panel"><h2>الطلبات</h2><div id="orders" class="scroll">جارٍ التحميل...</div><div id="orderPager" class="row" style="justify-content:center;align-items:center;margin-top:12px"></div></section>
 </section></main>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,sendEmailVerification} from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
-import {getFirestore,collection,addDoc,getDocs,doc,updateDoc,deleteDoc,query,orderBy,limit,serverTimestamp} from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
+import {getFirestore,collection,addDoc,getDocs,doc,updateDoc,deleteDoc,query,orderBy,limit,serverTimestamp,startAfter} from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
 const firebaseConfig = {
   apiKey: "AIzaSyDBMEwuXyyr3eiz1sL99oh-4sZDI8Sf5ck",
   authDomain: "arenatopup09.firebaseapp.com",
@@ -49,10 +49,17 @@ $("products").querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(c
 $("products").querySelectorAll("[data-toggle]").forEach(b=>b.onclick=async()=>{try{await updateDoc(doc(db,"products",b.dataset.toggle),{active:b.dataset.active!=="true"});await loadProducts()}catch(e){$("productMsg").textContent="تعذر تغيير حالة المنتج: "+e.message}})}
 $("saveProduct").onclick=async()=>{const name=$("name").value.trim(),sdg=Number($("sdg").value),egp=Number($("egp").value),id=$("pid").value;if(!name||!Number.isSafeInteger(sdg)||!Number.isSafeInteger(egp)||sdg<=0||egp<=0||sdg>1000000000||egp>1000000000||$("sdg").value===""||$("egp").value===""){$("productMsg").textContent="أكمل الاسم والسعرين.";return}try{if(id)await updateDoc(doc(db,"products",id),{name,sdg,egp,active:true,updatedAt:serverTimestamp()});else await addDoc(collection(db,"products"),{name,sdg,egp,active:true,createdAt:serverTimestamp()});$("productMsg").textContent="تم الحفظ.";clear();await loadProducts()}catch(e){$("productMsg").textContent="فشل الحفظ: "+e.message}};
 function clear(){$("pid").value="";$("name").value="";$("sdg").value="";$("egp").value=""}$("clearProduct").onclick=clear;
-async function loadOrders(){
- const s=await getDocs(query(collection(db,"orders"),orderBy("createdAt","desc"),limit(100)));
+let orderPage=0,orderCursors=[null],orderHasNext=false;
+async function loadOrders(page=orderPage){
+ const constraints=[orderBy("createdAt","desc")];if(orderCursors[page])constraints.push(startAfter(orderCursors[page]));
+ const s=await getDocs(query(collection(db,"orders"),...constraints,limit(100)));
+ if(page>0&&s.empty){orderHasNext=false;renderOrderPager();return}
+ orderPage=page;orderCursors[page+1]=s.docs[s.docs.length-1]||null;orderHasNext=s.docs.length===100;
  $("orders").innerHTML=s.empty?"لا توجد طلبات حتى الآن.":`<table><tr><th>رقم الطلب</th><th>العميل</th><th>Player ID</th><th>الإجمالي</th><th>وسيلة الدفع</th><th>بيانات التحويل</th><th>الإيصال</th><th>مراجعة الدفع</th><th>حالة التنفيذ</th></tr>${s.docs.map(d=>{const o=d.data(),approved=o.paymentStatus==="approved";return `<tr><td>${esc(d.id)}</td><td>${esc(o.customerEmail||"—")}</td><td>${esc(o.playerID)}</td><td>${esc(o.total)} ${esc(o.currency)}</td><td>${esc(o.payment)}</td><td>المبلغ: ${esc(o.paymentAmount)}<br>رقم العملية: ${esc(o.transactionId)}</td><td>${o.receiptDataUrl?`<a href="${esc(o.receiptDataUrl)}" target="_blank" rel="noopener"><img src="${esc(o.receiptDataUrl)}" alt="إيصال الدفع" style="width:110px;max-height:130px;object-fit:contain;border-radius:8px"></a>`:"لا يوجد إيصال"}</td><td><b>${esc(o.paymentStatus||"غير محدد")}</b><br><button data-pay="approved" data-id="${esc(d.id)}" ${approved?"disabled":""}>اعتماد الدفع</button><button class="danger" data-pay="rejected" data-id="${esc(d.id)}" ${o.paymentStatus==="rejected"?"disabled":""}>رفض</button></td><td><select data-status="${esc(d.id)}"><option value="new" ${o.status==="new"?"selected":""}>جديد</option><option value="processing" ${o.status==="processing"?"selected":""} ${!approved?"disabled":""}>قيد التنفيذ</option><option value="completed" ${o.status==="completed"?"selected":""} ${!approved?"disabled":""}>مكتمل</option><option value="cancelled" ${o.status==="cancelled"?"selected":""}>ملغي</option></select></td></tr>`}).join("")}</table>`;
  $("orders").querySelectorAll("[data-pay]").forEach(btn=>btn.onclick=async()=>{if(!confirm(btn.dataset.pay==="approved"?"هل راجعت التحويل وتأكدت من وصول المبلغ فعلياً؟":"تأكيد رفض إثبات الدفع؟"))return;btn.disabled=true;try{await updateDoc(doc(db,"orders",btn.dataset.id),{paymentStatus:btn.dataset.pay,paymentReviewedAt:serverTimestamp(),updatedAt:serverTimestamp()});await loadOrders()}catch(e){$("orders").insertAdjacentHTML("afterbegin",`<p class="msg">تعذر تحديث حالة الدفع: ${esc(e.message)}</p>`);btn.disabled=false}});
  $("orders").querySelectorAll("[data-status]").forEach(sel=>sel.onchange=async()=>{sel.disabled=true;try{await updateDoc(doc(db,"orders",sel.dataset.status),{status:sel.value,updatedAt:serverTimestamp()});await loadOrders()}catch(e){$("orders").insertAdjacentHTML("afterbegin",`<p class="msg">تعذر تحديث حالة الطلب: ${esc(e.message)}</p>`);sel.disabled=false}});
+ renderOrderPager();
+}
+function renderOrderPager(){const p=$("orderPager");if(!p)return;p.innerHTML="";const prev=document.createElement("button");prev.textContent="السابق";prev.disabled=orderPage===0;prev.onclick=()=>loadOrders(Math.max(0,orderPage-1));const label=document.createElement("span");label.className="muted";label.textContent="صفحة "+(orderPage+1)+" — 100 طلب كحد أقصى";const next=document.createElement("button");next.textContent="التالي";next.disabled=!orderHasNext;next.onclick=()=>loadOrders(orderPage+1);p.append(prev,label,next);
 }
 </script><script type="module" src="admin-features.js"></script></body></html>
