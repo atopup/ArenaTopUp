@@ -101,7 +101,7 @@ function renderCart(){
  const cur=$("currency").value;let sum=0;
  $("cartItems").innerHTML=cart.length?cart.map((p,i)=>{sum+=Number(cur==="SDG"?p.sdg:p.egp);return `<div class="line">${escapeHtml(p.name)} — ${money(cur==="SDG"?p.sdg:p.egp)} ${cur} <button data-remove="${i}" style="float:left;padding:4px 9px">حذف</button></div>`}).join(""):"السلة فارغة";
  $("cartItems").querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{cart.splice(+b.dataset.remove,1);renderCart()}));
- $("total").textContent=`الإجمالي: ${money(sum)} ${cur}`;return sum;
+ $("total").textContent=`الإجمالي: ${money(sum)} ${cur}`;$("paymentAmount").value=sum||"";return sum;
 }
 $("currency").addEventListener("change",()=>{renderProducts();renderCart()});$("search").addEventListener("input",renderProducts);
 let currentUser=null, stopOrdersListener=null;
