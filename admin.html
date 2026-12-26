@@ -23,7 +23,8 @@ const firebaseConfig = {
   appId: "1:26967872918:web:da333cb50f309922b579b7",
   measurementId: "G-EDMNC8RSBK"
 };
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);\nconst ADMIN_EMAIL="sudanstore09@gmail.com";
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+const ADMIN_EMAIL="sudanstore09@gmail.com";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 $("email").value=ADMIN_EMAIL;$("email").readOnly=true;$("loginBtn").onclick=async()=>{try{if($("email").value.trim().toLowerCase()!==ADMIN_EMAIL){$("loginMsg").textContent="هذا الحساب غير مخوّل للإدارة.";return}await signInWithEmailAndPassword(auth,ADMIN_EMAIL,$("password").value);$("loginMsg").textContent="تم تسجيل الدخول";}catch(e){$("loginMsg").textContent="تعذر الدخول: "+e.message}};
 $("logout").onclick=()=>signOut(auth);
