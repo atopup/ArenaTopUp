@@ -2,6 +2,19 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إدارة Arena TopUp</title><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b1220;color:#e5e7eb;font-family:Tajawal,sans-serif}.wrap{max-width:1000px;margin:auto;padding:20px}h1{color:#f5c542}.panel{background:#142033;border:1px solid #2b3b52;border-radius:14px;padding:18px;margin:14px 0}input,select{background:#0b1728;color:white;border:1px solid #3a4b63;border-radius:8px;padding:11px;margin:5px;max-width:100%}button{background:#22c55e;color:#06210f;border:0;border-radius:8px;padding:10px 15px;font:700 15px Tajawal;margin:5px;cursor:pointer}.danger{background:#ef4444;color:white}.muted{color:#9aabc0}.row{display:flex;flex-wrap:wrap;gap:8px}.row input{flex:1;min-width:130px}table{width:100%;border-collapse:collapse;min-width:600px}td,th{padding:10px;border-bottom:1px solid #34445a;text-align:right} .scroll{overflow:auto}.hidden{display:none}.msg{color:#f5c542}.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.back-link{display:inline-block;color:#f5d76e;text-decoration:none;border:1px solid #725b28;border-radius:9px;padding:9px 13px}.back-link:hover{background:#2a2110}.panel{background:#171717;border-color:#493b20}input,select{background:#1c1a15;border-color:#5a4a25}button{background:#d4a017;color:#17130a}.danger{background:#a83232;color:white}th,td{border-color:#493b20}@media(max-width:600px){.wrap{padding:12px}.panel{padding:13px}table{min-width:650px}}
+
+body{background:radial-gradient(ellipse at 50% -20%,#33270d 0,#0b0b0d 48%);line-height:1.6}
+.wrap{max-width:1240px;padding:22px clamp(12px,3vw,30px)}
+h1{font-size:clamp(25px,4vw,38px)}
+.panel{background:linear-gradient(145deg,#1b1a16,#121212);border:1px solid #493b20;box-shadow:0 10px 28px #0004}
+.topbar{padding:12px 0 20px}
+.row input{min-height:44px}
+button{background:linear-gradient(135deg,#f8d66d,#c18a13);font-weight:800}
+button:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
+input,select{min-height:42px}
+th{color:#f5d76e;background:#211c10}
+td,th{padding:12px;border-color:#493b20}
+@media(max-width:600px){.wrap{padding:10px}.panel{padding:12px}}
 </style></head><body><main class="wrap"><div class="topbar"><h1>🎮 Arena TopUp — لوحة الإدارة</h1><a class="back-link" href="index.html">← العودة إلى المتجر</a></div>
 <section id="login" class="panel"><h2>تسجيل دخول المدير</h2><input id="email" type="email" placeholder="البريد الإلكتروني"><input id="password" type="password" placeholder="كلمة المرور"><button id="loginBtn">دخول</button><p id="loginMsg" class="msg"></p></section>
 <section id="app" class="hidden">
