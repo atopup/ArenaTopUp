@@ -72,12 +72,7 @@ const firebaseConfig = {
 const app=initializeApp(firebaseConfig), db=getFirestore(app), auth=getAuth(app);
 const ADMIN_EMAIL="sudanstore09@gmail.com";
 
-const paymentAccounts={"بنكك":{number:"7607998",name:"ميسون ابنعوف عوض محمد"},"ماي كاشي":{number:"400774522",bab:"07040077452298",name:"موس خالد"},"برافو":{number:"79560447",bab:"15019079560447",name:"موس خالد محمد موسى"}};
-function renderPaymentAccount(){const p=$("payment").value,a=paymentAccounts[p];$("paymentAccount").innerHTML=a?'<p><b>الوسيلة:</b> '+escapeHtml(p)+'</p><p><b>رقم الحساب:</b> '+escapeHtml(a.number)+'</p>'+(a.bab?'<p><b>رقم البيبان:</b> '+escapeHtml(a.bab)+'</p>':'')+'<p><b>اسم صاحب الحساب:</b> '+escapeHtml(a.name)+'</p>':'<p>هذه الوسيلة غير متاحة حالياً.</p>'}
-$("payment").addEventListener("change",renderPaymentAccount);
-$("currency").addEventListener("change",()=>{$("paymentAmount").value=renderCart()||""});
-async function compressReceipt(file){if(!file||!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("اختر صورة JPG أو PNG أو WebP.");if(file.size>5*1024*1024)throw new Error("حجم الصورة الأصلية يجب ألا يتجاوز 5MB.");const bitmap=await createImageBitmap(file);const scale=Math.min(1,1000/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));const ctx=canvas.getContext("2d");ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();let quality=.72,data=canvas.toDataURL("image/jpeg",quality);while(data.length>650000&&quality>.35){quality-=.08;data=canvas.toDataURL("image/jpeg",quality)}if(data.length>650000)throw new Error("تعذر ضغط الصورة إلى الحجم المسموح. اختر صورة أصغر أو أوضح.");return data}
-$("receiptImage").addEventListener("change",()=>{$("receiptHint").textContent=$("receiptImage").files[0]?"تم اختيار الصورة؛ ستُضغط عند إرسال الطلب.":"لم يتم اختيار صورة."});
+
 
 
 const defaults=[
@@ -87,6 +82,12 @@ const defaults=[
 {name:"عضوية شهرية",sdg:40500,egp:530,active:true}];
 let products=[],cart=[],productsLoadFailed=false;
 const $=id=>document.getElementById(id);
+const paymentAccounts={"بنكك":{number:"7607998",name:"ميسون ابنعوف عوض محمد"},"ماي كاشي":{number:"400774522",bab:"07040077452298",name:"موس خالد"},"برافو":{number:"79560447",bab:"15019079560447",name:"موس خالد محمد موسى"}};
+function renderPaymentAccount(){const p=$("payment").value,a=paymentAccounts[p];$("paymentAccount").innerHTML=a?'<p><b>الوسيلة:</b> '+escapeHtml(p)+'</p><p><b>رقم الحساب:</b> '+escapeHtml(a.number)+'</p>'+(a.bab?'<p><b>رقم البيبان:</b> '+escapeHtml(a.bab)+'</p>':'')+'<p><b>اسم صاحب الحساب:</b> '+escapeHtml(a.name)+'</p>':'<p>هذه الوسيلة غير متاحة حالياً.</p>'}
+$("payment").addEventListener("change",renderPaymentAccount);
+$("currency").addEventListener("change",()=>{$("paymentAmount").value=renderCart()||""});
+async function compressReceipt(file){if(!file||!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("اختر صورة JPG أو PNG أو WebP.");if(file.size>5*1024*1024)throw new Error("حجم الصورة الأصلية يجب ألا يتجاوز 5MB.");const bitmap=await createImageBitmap(file);const scale=Math.min(1,1000/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));const ctx=canvas.getContext("2d");ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();let quality=.72,data=canvas.toDataURL("image/jpeg",quality);while(data.length>650000&&quality>.35){quality-=.08;data=canvas.toDataURL("image/jpeg",quality)}if(data.length>650000)throw new Error("تعذر ضغط الصورة إلى الحجم المسموح. اختر صورة أصغر أو أوضح.");return data}
+$("receiptImage").addEventListener("change",()=>{$("receiptHint").textContent=$("receiptImage").files[0]?"تم اختيار الصورة؛ ستُضغط عند إرسال الطلب.":"لم يتم اختيار صورة."});
 const sidebar=$("siteSidebar"),menuToggle=$("menuToggle");menuToggle.addEventListener("click",()=>{const opened=sidebar.classList.toggle("open");menuToggle.setAttribute("aria-expanded",String(opened));menuToggle.textContent=opened?"✕":"☰"});sidebar.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{sidebar.classList.remove("open");menuToggle.setAttribute("aria-expanded","false");menuToggle.textContent="☰"}));
 function money(n){return Number(n||0).toLocaleString("en-US")}
 function renderProducts(){
