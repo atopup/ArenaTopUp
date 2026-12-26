@@ -139,7 +139,7 @@ service cloud.firestore {
       allow read: if isStoreAdmin() || (verifiedCustomer() && request.auth.uid == uid);
       allow create: if (isStoreAdmin() || (verifiedCustomer() && request.auth.uid == uid))
         && request.resource.data.keys().hasOnly(['name','favorites','points','createdAt','updatedAt'])
-        && (!request.resource.data.keys().hasAny(['points']) || request.resource.data.points == 0);
+        && (isStoreAdmin() || !request.resource.data.keys().hasAny(['points']) || request.resource.data.points == 0);
       allow update: if isStoreAdmin()
         || (verifiedCustomer() && request.auth.uid == uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','favorites','updatedAt'])
