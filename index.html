@@ -19,21 +19,33 @@ button:disabled{opacity:.5;cursor:not-allowed}.cart{margin-top:20px}.cart h2{mar
 .total{font-weight:800;color:#4ade80;font-size:20px;margin:14px 0}.line{padding:8px 0;border-bottom:1px solid #29384d}
 .status{margin-top:10px;color:#fbbf24}.features{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:18px 0}.feature{text-align:center}
 footer{text-align:center;color:#718096;padding:25px;font-size:13px}a{color:#86efac}
+
+/* Responsive side navigation */
+body{padding-right:250px}
+.site-sidebar{position:fixed;z-index:50;right:0;top:0;bottom:0;width:250px;padding:22px 16px;background:#101b2b;border-left:1px solid #2b3b52;overflow-y:auto}
+.site-sidebar .brand{color:#4ade80;font-size:23px;font-weight:900;margin:4px 8px 22px}
+.site-sidebar a{display:block;text-decoration:none;color:#e5e7eb;background:#17263a;padding:12px 14px;margin:7px 0;border-radius:10px}
+.site-sidebar a:hover{background:#20344d;color:#4ade80}
+.menu-toggle{display:none;position:fixed;z-index:60;right:14px;top:14px;padding:9px 13px;font-size:22px;box-shadow:0 4px 16px #0005}
+.info-section{background:#131f31;border:1px solid #25354b;border-radius:15px;padding:18px;margin-top:16px;scroll-margin-top:18px}
+.info-section h2{margin-top:0;color:#4ade80}
+#home,#products,.cart{scroll-margin-top:18px}
+@media(max-width:760px){body{padding-right:0}.site-sidebar{transform:translateX(105%);transition:transform .22s ease;box-shadow:none}.site-sidebar.open{transform:translateX(0);box-shadow:0 0 0 9999px #0009}.menu-toggle{display:block}header{padding-top:65px}}
 </style></head>
 <body>
-<header><h1>🎮 Arena TopUp</h1><div class="sub">شحن ألعاب وبطاقات — سريع وسهل</div></header>
+<button class="menu-toggle" id="menuToggle" type="button" aria-label="فتح القائمة" aria-expanded="false">☰</button><aside class="site-sidebar" id="siteSidebar" aria-label="القائمة الرئيسية"><div class="brand">🎮 Arena TopUp</div><a href="#home">🏠 الرئيسية</a><a href="#products">🎮 الباقات</a><a href="#cart">🛒 سلة الطلبات</a><a href="#about">ℹ️ من نحن</a><a href="#support">💬 الدعم والتواصل</a><a href="#privacy">🔒 سياسة الخصوصية</a><a href="#terms">📄 الشروط والأحكام</a></aside><header id="home"><h1>🎮 Arena TopUp</h1><div class="sub">شحن ألعاب وبطاقات — سريع وسهل</div></header>
 <main class="wrap">
 <section class="hero"><h2>اختَر باقتك واشحن <span class="green">بسهولة</span></h2><div class="muted">اختر العملة، أضف الباقات للسلة، ثم أرسل طلبك.</div></section>
 <div class="features"><div class="feature">⚡ خدمة طلبات سهلة</div><div class="feature">🔒 لا نطلب كلمة مرور اللعبة</div></div>
 <div class="tools"><select id="currency"><option value="SDG">الجنيه السوداني SDG</option><option value="EGP">الجنيه المصري EGP</option></select><input id="search" placeholder="ابحث عن باقة..."></div>
 <div id="products" class="grid"><p class="muted">جارٍ تحميل المنتجات...</p></div>
-<section class="cart">
+<section class="cart" id="cart">
 <h2>🛒 سلة الطلبات</h2><div id="cartItems" class="muted">السلة فارغة</div><div id="total" class="total">الإجمالي: 0 SDG</div>
 <input id="playerId" placeholder="Player ID" maxlength="80">
 <select id="payment"><option>بنكك</option><option>ماي كاشي</option><option>برافو</option><option>فوري</option><option>أوكاش</option></select>
 <input id="notes" placeholder="ملاحظات إضافية (اختياري)" maxlength="300">
 <button id="send" style="width:100%">حفظ الطلب والمتابعة إلى واتساب</button><div id="status" class="status" role="status"></div>
-</section></main>
+</section><section class="info-section" id="about"><h2>من نحن</h2><p>Arena TopUp منصة لاستقبال طلبات شحن الألعاب والبطاقات الرقمية بطريقة سهلة وواضحة.</p></section><section class="info-section" id="support"><h2>الدعم والتواصل</h2><p>للاستفسارات ومتابعة الطلبات تواصل معنا عبر واتساب:</p><a href="https://wa.me/201035179385" target="_blank" rel="noopener">التواصل مع الدعم</a></section><section class="info-section" id="privacy"><h2>سياسة الخصوصية</h2><p>نستخدم البيانات التي تقدمها لمعالجة الطلب والتواصل بشأنه. لا نطلب كلمة مرور حساب اللعبة. تجنب إدخال أي كلمات مرور أو بيانات سرية في نموذج الطلب.</p></section><section class="info-section" id="terms"><h2>الشروط والأحكام</h2><p>يرجى التأكد من صحة Player ID وبيانات الطلب قبل الإرسال. يبدأ تنفيذ الطلب بعد مراجعة الطلب وتأكيد الدفع، وقد تختلف مدة التنفيذ حسب الخدمة ومزودها.</p></section></main>
 <footer>© <span id="year"></span> Arena TopUp</footer>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
@@ -55,6 +67,7 @@ const defaults=[
 {name:"عضوية شهرية",sdg:40500,egp:530,active:true}];
 let products=defaults,cart=[];
 const $=id=>document.getElementById(id);
+const sidebar=$("siteSidebar"),menuToggle=$("menuToggle");menuToggle.addEventListener("click",()=>{const opened=sidebar.classList.toggle("open");menuToggle.setAttribute("aria-expanded",String(opened));menuToggle.textContent=opened?"✕":"☰"});sidebar.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{sidebar.classList.remove("open");menuToggle.setAttribute("aria-expanded","false");menuToggle.textContent="☰"}));
 function money(n){return Number(n||0).toLocaleString("en-US")}
 function renderProducts(){
  const cur=$("currency").value, term=$("search").value.trim().toLowerCase();
