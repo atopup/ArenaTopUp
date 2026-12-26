@@ -7,27 +7,27 @@
 <meta name="theme-color" content="#0b0b0d">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#e5e7eb;font-family:Tajawal,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#0b0b0d;color:#e5e7eb;font-family:Tajawal,sans-serif}
 header{position:relative;padding:30px 16px;text-align:center;background:linear-gradient(120deg,#101010,#242018);border-bottom:2px solid #d4a017}
 h1{margin:0;color:#f5c542;font-size:34px}.sub{color:#aab7c8;margin-top:6px}.wrap{max-width:850px;margin:auto;padding:18px}
 .hero{text-align:center;padding:18px 5px}.hero h2{font-size:24px}.green{color:#f5c542}
-.tools{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.tools input,.tools select,.cart input,.cart select{min-width:0;flex:1;padding:12px;border:1px solid #334155;border-radius:10px;background:#172235;color:#fff;font:inherit}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.product,.cart,.feature{background:#131f31;border:1px solid #25354b;border-radius:15px;padding:16px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.tools input,.tools select,.cart input,.cart select{min-width:0;flex:1;padding:12px;border:1px solid #5a4a25;border-radius:10px;background:#1c1a15;color:#fff;font:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.product,.cart,.feature{background:#171717;border:1px solid #3a321f;border-radius:15px;padding:16px}
 .product{display:flex;align-items:center;justify-content:space-between;gap:10px}.product b{display:block;font-size:18px}.muted{color:#9caec2;font-size:13px}
 button,.btn{border:0;border-radius:10px;padding:11px 16px;background:#d4a017;color:#05210f;font:700 15px Tajawal;cursor:pointer}
 button:disabled{opacity:.5;cursor:not-allowed}.cart{margin-top:20px}.cart h2{margin-top:0}.cart input,.cart select{display:block;width:100%;margin:9px 0}
-.total{font-weight:800;color:#f5c542;font-size:20px;margin:14px 0}.line{padding:8px 0;border-bottom:1px solid #29384d}
+.total{font-weight:800;color:#f5c542;font-size:20px;margin:14px 0}.line{padding:8px 0;border-bottom:1px solid #403821}
 .status{margin-top:10px;color:#fbbf24}.features{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:18px 0}.feature{text-align:center}
 footer{text-align:center;color:#718096;padding:25px;font-size:13px}a{color:#f5d76e}
 
 /* Responsive side navigation */
 body{padding-right:250px}
-.site-sidebar{position:fixed;z-index:50;right:0;top:0;bottom:0;width:250px;padding:22px 16px;background:#101b2b;border-left:1px solid #2b3b52;overflow-y:auto}
+.site-sidebar{position:fixed;z-index:50;right:0;top:0;bottom:0;width:250px;padding:22px 16px;background:#141414;border-left:1px solid #493b20;overflow-y:auto}
 .site-sidebar .brand{color:#f5c542;font-size:23px;font-weight:900;margin:4px 8px 22px}
-.site-sidebar a{display:block;text-decoration:none;color:#e5e7eb;background:#17263a;padding:12px 14px;margin:7px 0;border-radius:10px}
+.site-sidebar a{display:block;text-decoration:none;color:#e5e7eb;background:#211d12;padding:12px 14px;margin:7px 0;border-radius:10px}
 .site-sidebar a:hover{background:#20344d;color:#f5c542}
 .menu-toggle{display:none;position:fixed;z-index:60;right:14px;top:14px;padding:9px 13px;font-size:22px;box-shadow:0 4px 16px #0005}
-.info-section{background:#131f31;border:1px solid #25354b;border-radius:15px;padding:18px;margin-top:16px;scroll-margin-top:18px}
+.info-section{background:#171717;border:1px solid #3a321f;border-radius:15px;padding:18px;margin-top:16px;scroll-margin-top:18px}
 .info-section h2{margin-top:0;color:#f5c542}
 #home,#products,.cart{scroll-margin-top:18px}
 @media(max-width:760px){body{padding-right:0}.site-sidebar{transform:translateX(105%);transition:transform .22s ease;box-shadow:none}.site-sidebar.open{transform:translateX(0);box-shadow:0 0 0 9999px #0009}.menu-toggle{display:block}header{padding-top:65px}}
@@ -37,7 +37,7 @@ body{padding-right:250px}
 <main class="wrap">
 <section class="hero"><h2>اختَر باقتك واشحن <span class="green">بسهولة</span></h2><div class="muted">اختر العملة، أضف الباقات للسلة، ثم أرسل طلبك.</div></section>
 <div class="features"><div class="feature">⚡ خدمة طلبات سهلة</div><div class="feature">🔒 لا نطلب كلمة مرور اللعبة</div></div>
-<dialog id="accountDialog" class="account-dialog"><button id="closeAccount" class="dialog-close" type="button" aria-label="إغلاق">✕</button><h2>👤 حساب العميل</h2><p class="muted" id="authState">سجّل الدخول أو أنشئ حساباً لمتابعة طلباتك.</p><div id="authForm"><input id="customerName" placeholder="الاسم (للحساب الجديد)" maxlength="80"><input id="customerEmail" type="email" placeholder="البريد الإلكتروني" autocomplete="email"><input id="customerPassword" type="password" placeholder="كلمة المرور (8 أحرف على الأقل)" autocomplete="new-password" minlength="8"><div class="tools"><button id="loginCustomer" type="button">تسجيل الدخول</button><button id="registerCustomer" type="button">إنشاء حساب</button></div><p id="authMessage" class="status" role="status"></p><p class="muted">سنرسل رابط تحقق إلى بريدك الإلكتروني قبل تفعيل الحساب.</p></div><div id="signedIn" hidden><p id="customerIdentity"></p><button id="logoutCustomer" type="button">تسجيل الخروج</button></div></dialog><section class="cart" id="myOrders"><h2>📦 طلباتي</h2><p class="muted" id="ordersHint">سجّل الدخول لعرض طلباتك وفواتيرك.</p><div id="customerOrders"></div></section><section class="cart" id="invoice" hidden><h2>🧾 فاتورة الطلب</h2><div id="invoiceContent"></div><button id="printInvoice" type="button">طباعة الفاتورة</button></section><dialog id="infoDialog" style="max-width:560px;width:calc(100% - 32px);background:#131f31;color:#e5e7eb;border:1px solid #334155;border-radius:16px;padding:22px"><button id="closeInfo" type="button" style="float:left">إغلاق ✕</button><div id="infoDialogContent"></div></dialog><div class="tools"><select id="currency"><option value="SDG">الجنيه السوداني SDG</option><option value="EGP">الجنيه المصري EGP</option></select><input id="search" placeholder="ابحث عن باقة..."></div>
+<dialog id="accountDialog" class="account-dialog"><button id="closeAccount" class="dialog-close" type="button" aria-label="إغلاق">✕</button><h2>👤 حساب العميل</h2><p class="muted" id="authState">سجّل الدخول أو أنشئ حساباً لمتابعة طلباتك.</p><div id="authForm"><input id="customerName" placeholder="الاسم (للحساب الجديد)" maxlength="80"><input id="customerEmail" type="email" placeholder="البريد الإلكتروني" autocomplete="email"><input id="customerPassword" type="password" placeholder="كلمة المرور (8 أحرف على الأقل)" autocomplete="new-password" minlength="8"><div class="tools"><button id="loginCustomer" type="button">تسجيل الدخول</button><button id="registerCustomer" type="button">إنشاء حساب</button></div><p id="authMessage" class="status" role="status"></p><p class="muted">سنرسل رابط تحقق إلى بريدك الإلكتروني قبل تفعيل الحساب.</p></div><div id="signedIn" hidden><p id="customerIdentity"></p><button id="logoutCustomer" type="button">تسجيل الخروج</button></div></dialog><section class="cart" id="myOrders"><h2>📦 طلباتي</h2><p class="muted" id="ordersHint">سجّل الدخول لعرض طلباتك وفواتيرك.</p><div id="customerOrders"></div></section><section class="cart" id="invoice" hidden><h2>🧾 فاتورة الطلب</h2><div id="invoiceContent"></div><button id="printInvoice" type="button">طباعة الفاتورة</button></section><dialog id="infoDialog" style="max-width:560px;width:calc(100% - 32px);background:#171717;color:#e5e7eb;border:1px solid #5a4a25;border-radius:16px;padding:22px"><button id="closeInfo" type="button" style="float:left">إغلاق ✕</button><div id="infoDialogContent"></div></dialog><div class="tools"><select id="currency"><option value="SDG">الجنيه السوداني SDG</option><option value="EGP">الجنيه المصري EGP</option></select><input id="search" placeholder="ابحث عن باقة..."></div>
 <div id="products" class="grid"><p class="muted">جارٍ تحميل المنتجات...</p></div>
 <section class="cart" id="cart">
 <h2>🛒 سلة الطلبات</h2><div id="cartItems" class="muted">السلة فارغة</div><div id="total" class="total">الإجمالي: 0 SDG</div>
