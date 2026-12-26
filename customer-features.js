@@ -40,15 +40,19 @@ const productBox=$("products");if(productBox){const addFavs=()=>productBox.query
  const hub=document.getElementById("customerHub");
  if(hub){
   const cards=Array.from(hub.children);
+  const summary=cards.find(x=>x.classList.contains("hubgrid"));
+  const summaryCards=summary?Array.from(summary.children):[];
+  const loyalty=summaryCards.find(x=>x.querySelector("#hubPoints"));
+  const unread=summaryCards.find(x=>x.querySelector("#hubUnread"));
+  const favoriteCount=summaryCards.find(x=>x.querySelector("#hubFavCount"));
   const timeline=cards.find(x=>x.querySelector("#hubOrderTimeline"));
-  const loyalty=cards.find(x=>x.querySelector("#hubPoints"));
   const account=cards.find(x=>x.querySelector("#hubName"));
   const favorites=cards.find(x=>x.querySelector("#hubFavorites"));
   const notifications=cards.find(x=>x.querySelector("#hubNotifications"));
   const support=cards.find(x=>x.id==="support"||x.querySelector("#hubSendTicket"));
   if(timeline)pages.orders.appendChild(timeline);
   if(loyalty)pages.loyalty.appendChild(loyalty);
-  [account,favorites,notifications].filter(Boolean).forEach(x=>pages.account.appendChild(x));
+  [unread,favoriteCount,account,favorites,notifications].filter(Boolean).forEach(x=>pages.account.appendChild(x));
   if(support)pages.support.appendChild(support);
   hub.remove();
  }
