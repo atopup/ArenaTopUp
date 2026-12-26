@@ -1,6 +1,6 @@
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { initializeApp } = require("firebase-admin/app");
-const { getFirestore, FieldValue } = require("firebase-admin/firestore");
+const { getFirestore, FieldValue, Timestamp } = require("firebase-admin/firestore");
 
 initializeApp();
 const db = getFirestore();
@@ -56,6 +56,26 @@ exports.createOrder = onCall(
     const orderNumber = "AT-" + orderRef.id.slice(-8).toUpperCase();
 
     const result = await db.runTransaction(async (tx) => {
+      const rateRef = db.collection("orderRateLimits").doc(uid);
+      const rateSnap = await tx.get(rateRef);
+      const nowMs = Date.now();
+      const previous = rateSnap.exists ? rateSnap.data() : {};
+      const lastOrderMs = previous.lastOrderAt && typeof previous.lastOrderAt.toMillis === "function"
+        ? previous.lastOrderAt.toMillis()
+        : 0;
+      const windowStartMs = previous.windowStart && typeof previous.windowStart.toMillis === "function"
+        ? previous.windowStart.toMillis()
+        : 0;
+      const withinWindow = windowStartMs > 0 && nowMs - windowStartMs < 60 * 60 * 1000;
+      const count = withinWindow ? Number(previous.count || 0) : 0;
+
+      if (lastOrderMs && nowMs - lastOrderMs < 5000) {
+        throw new HttpsError("resource-exhausted", "انتظر قليلاً قبل إرسال طلب آخر.");
+      }
+      if (count >= 10) {
+        throw new HttpsError("resource-exhausted", "وصلت إلى الحد المؤقت للطلبات. حاول بعد ساعة.");
+      }
+
       const productRefs = normalized.map((id) => db.collection("products").doc(id));
       const productSnaps = await Promise.all(productRefs.map((ref) => tx.get(ref)));
       let total = 0;
@@ -85,6 +105,12 @@ exports.createOrder = onCall(
           egp: product.egp
         });
       }
+
+      tx.set(rateRef, {
+        lastOrderAt: FieldValue.serverTimestamp(),
+        windowStart: withinWindow ? previous.windowStart : Timestamp.fromMillis(nowMs),
+        count: count + 1
+      }, { merge: true });
 
       tx.create(orderRef, {
         orderNumber,
