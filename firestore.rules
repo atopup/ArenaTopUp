@@ -1,0 +1,33 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isStoreAdmin() {
+      return signedIn()
+        && request.auth.token.email == "sudanstore09@gmail.com";
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow create, update, delete: if isStoreAdmin();
+    }
+
+    match /orders/{orderId} {
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.customerEmail == request.auth.token.email
+        && request.resource.data.status == "new"
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0
+        && request.resource.data.total is number
+        && request.resource.data.total >= 0
+        && request.resource.data.playerID is string
+        && request.resource.data.payment is string;
+      allow read: if isStoreAdmin()
+        || (signedIn() && resource.data.userId == request.auth.uid);
+      allow update, delete: if isStoreAdmin();
+    }
+  }
+}
