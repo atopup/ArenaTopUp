@@ -42,4 +42,4 @@ async function loadOrders(){
  $("orders").querySelectorAll("[data-pay]").forEach(btn=>btn.onclick=async()=>{if(!confirm(btn.dataset.pay==="approved"?"هل راجعت التحويل وتأكدت من وصول المبلغ فعلياً؟":"تأكيد رفض إثبات الدفع؟"))return;btn.disabled=true;try{await updateDoc(doc(db,"orders",btn.dataset.id),{paymentStatus:btn.dataset.pay,paymentReviewedAt:serverTimestamp(),updatedAt:serverTimestamp()});await loadOrders()}catch(e){$("orders").insertAdjacentHTML("afterbegin",`<p class="msg">تعذر تحديث حالة الدفع: ${esc(e.message)}</p>`);btn.disabled=false}});
  $("orders").querySelectorAll("[data-status]").forEach(sel=>sel.onchange=async()=>{sel.disabled=true;try{await updateDoc(doc(db,"orders",sel.dataset.status),{status:sel.value,updatedAt:serverTimestamp()});await loadOrders()}catch(e){$("orders").insertAdjacentHTML("afterbegin",`<p class="msg">تعذر تحديث حالة الطلب: ${esc(e.message)}</p>`);sel.disabled=false}});
 }
-</script></body></html>
+</script><script type="module" src="admin-features.js"></script></body></html>
