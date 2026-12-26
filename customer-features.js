@@ -18,3 +18,54 @@ onAuthStateChanged(auth,u=>activate(u).catch(e=>say("hubProfileMsg","تعذر ت
 $("hubSaveName").onclick=async()=>{if(!user){say("hubProfileMsg","سجّل الدخول أولاً.");return}const name=$("hubName").value.trim();if(!name){say("hubProfileMsg","اكتب الاسم أولاً.");return}try{await setDoc(doc(db,"userProfiles",user.uid),{name,updatedAt:serverTimestamp()},{merge:true});await updateProfile(user,{displayName:name});say("hubProfileMsg","تم حفظ الاسم.")}catch(e){say("hubProfileMsg","تعذر الحفظ: "+e.message)}};
 $("hubSendTicket").onclick=async()=>{if(!user){say("hubTicketMsg","سجّل الدخول أولاً.");return}const subject=$("hubSubject").value.trim(),message=$("hubMessage").value.trim();if(subject.length<3||message.length<10){say("hubTicketMsg","اكتب عنواناً ورسالة لا تقل عن 10 أحرف.");return}try{await addDoc(collection(db,"supportTickets"),{userId:user.uid,email:user.email,subject,message,status:"open",createdAt:serverTimestamp()});$("hubSubject").value="";$("hubMessage").value="";say("hubTicketMsg","تم إرسال طلبك إلى الدعم.");await loadTickets()}catch(e){say("hubTicketMsg","تعذر الإرسال: "+e.message)}};
 const productBox=$("products");if(productBox){const addFavs=()=>productBox.querySelectorAll(".product").forEach(card=>{if(card.querySelector(".fav-btn"))return;const b=document.createElement("button");b.className="fav-btn";b.type="button";b.textContent="☆";b.title="إضافة للمفضلة";b.onclick=async()=>{if(!user){say("hubProfileMsg","سجّل الدخول أولاً.");return}const name=card.querySelector("b")?.textContent?.trim();if(!name)return;try{const s=await getDocs(query(collection(db,"products"),where("active","==",true)));const match=s.docs.find(d=>d.data().name===name);if(match)await toggleFav(match.id)}catch(e){say("hubProfileMsg","تعذر حفظ المفضلة: "+e.message)}};card.appendChild(b)});new MutationObserver(addFavs).observe(productBox,{childList:true,subtree:true});addFavs()}
+
+(function setupCustomerPages(){
+ const main=document.querySelector("main"); if(!main || document.getElementById("page-home")) return;
+ const makePage=(id,title,description="")=>{const page=document.createElement("section");page.className="page-view";page.id="page-"+id;page.innerHTML='<h2 class="page-heading">'+title+'</h2>'+(description?'<p class="page-description">'+description+'</p>':"");main.appendChild(page);return page};
+ const pages={
+  home:makePage("home","مرحباً بك في Arena TopUp","كل خدمات الشحن والباقات في مكان واحد."),
+  products:makePage("products","🎮 الباقات","ابحث عن الباقة المناسبة وأضفها إلى سلتك."),
+  cart:makePage("cart","🛒 سلة الطلبات","راجع طلبك وبيانات الدفع قبل الإرسال."),
+  account:makePage("account","👤 حسابي","إدارة الملف الشخصي والمفضلة والإشعارات."),
+  orders:makePage("orders","📦 طلباتي والفواتير","تابع حالة الطلبات وراجع فواتيرك."),
+  support:makePage("support","💬 مركز الدعم","أرسل استفسارك وتابع رد فريق الدعم."),
+  loyalty:makePage("loyalty","⭐ نقاط الولاء","رصيد نقاطك وسجل النقاط المكتسبة."),
+  info:makePage("info","ℹ️ معلومات المتجر","معلومات وسياسات Arena TopUp.")
+ };
+ const move=(selector,page)=>{const el=main.querySelector(":scope > "+selector);if(el)page.appendChild(el)};
+ move(".hero",pages.home);move(".features",pages.home);move("#comingSoon",pages.home);
+ const toolsBar=main.querySelector(":scope > .tools");if(toolsBar)pages.products.appendChild(toolsBar);
+ move("#products",pages.products);move("#cart",pages.cart);
+ move("#myOrders",pages.orders);move("#invoice",pages.orders);
+ const hub=document.getElementById("customerHub");
+ if(hub){
+  const cards=Array.from(hub.children);
+  const timeline=cards.find(x=>x.querySelector("#hubOrderTimeline"));
+  const loyalty=cards.find(x=>x.querySelector("#hubPoints"));
+  const account=cards.find(x=>x.querySelector("#hubName"));
+  const favorites=cards.find(x=>x.querySelector("#hubFavorites"));
+  const notifications=cards.find(x=>x.querySelector("#hubNotifications"));
+  const support=cards.find(x=>x.id==="support"||x.querySelector("#hubSendTicket"));
+  if(timeline)pages.orders.appendChild(timeline);
+  if(loyalty)pages.loyalty.appendChild(loyalty);
+  [account,favorites,notifications].filter(Boolean).forEach(x=>pages.account.appendChild(x));
+  if(support)pages.support.appendChild(support);
+  hub.remove();
+ }
+ const about=document.createElement("section");about.className="info-section";about.innerHTML="<h2>من نحن</h2><p>Arena TopUp منصة لاستقبال طلبات شحن الألعاب والبطاقات الرقمية بطريقة سهلة وواضحة.</p>";pages.info.appendChild(about);
+ const policy=document.createElement("section");policy.className="info-section";policy.innerHTML="<h2>سياسة الخصوصية</h2><p>نستخدم بيانات الحساب والطلب لمعالجة طلباتك وعرض حالتها. لا نطلب كلمة مرور اللعبة أو كلمات المرور الشخصية.</p><h2>الشروط والأحكام</h2><p>تأكد من صحة Player ID وبيانات الطلب. يبدأ التنفيذ بعد مراجعة الطلب وتأكيد الدفع، وقد تختلف مدة التنفيذ حسب الخدمة.</p>";pages.info.appendChild(policy);
+ const links=Array.from(document.querySelectorAll(".site-sidebar a[data-page]"));
+ function showPage(key,updateHash=true){
+  if(!pages[key])key="home";
+  Object.entries(pages).forEach(([name,node])=>node.classList.toggle("active",name===key));
+  links.forEach(a=>{const active=a.dataset.page===key;a.classList.toggle("active",active);if(active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  if(updateHash)history.replaceState(null,"","#page-"+key);
+  if(window.innerWidth<=760){const side=document.getElementById("siteSidebar"),toggle=document.getElementById("menuToggle");side?.classList.remove("open");toggle?.setAttribute("aria-expanded","false");if(toggle)toggle.textContent="☰"}
+  window.scrollTo({top:0,behavior:"smooth"});
+ }
+ links.forEach(a=>a.addEventListener("click",e=>{e.preventDefault();showPage(a.dataset.page)}));
+ const initial=location.hash.startsWith("#page-")?location.hash.slice(6):"home";showPage(initial,false);
+ window.addEventListener("hashchange",()=>{if(location.hash.startsWith("#page-"))showPage(location.hash.slice(6),false)});
+ const accountLink=document.getElementById("sidebarAccount");
+ if(accountLink)accountLink.addEventListener("click",e=>{e.preventDefault();document.getElementById("accountDialog")?.showModal()});
+})();
