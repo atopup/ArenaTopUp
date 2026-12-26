@@ -121,8 +121,10 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['status', 'updatedAt', 'paymentStatus', 'paymentReviewedAt'])
         && request.resource.data.status in ['new', 'processing', 'completed', 'cancelled']
-        && request.resource.data.paymentStatus in ['awaiting_review', 'approved', 'rejected']
+        && (!request.resource.data.keys().hasAny(['paymentStatus'])
+            || request.resource.data.paymentStatus in ['awaiting_review', 'approved', 'rejected'])
         && (request.resource.data.status in ['new', 'cancelled']
+            || !request.resource.data.keys().hasAny(['paymentStatus'])
             || request.resource.data.paymentStatus == 'approved')
         && request.resource.data.updatedAt == request.time
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['paymentReviewedAt'])
