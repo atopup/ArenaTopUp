@@ -71,7 +71,7 @@ const defaults=[
 {name:"583 جوهرة",sdg:18000,egp:280,active:true},{name:"1180 جوهرة",sdg:35500,egp:550,active:true},
 {name:"2420 جوهرة",sdg:70500,egp:1100,active:true},{name:"عضوية أسبوعية",sdg:8600,egp:120,active:true},
 {name:"عضوية شهرية",sdg:40500,egp:530,active:true}];
-let products=[],cart=[];
+let products=[],cart=[],productsLoadFailed=false;
 const $=id=>document.getElementById(id);
 const sidebar=$("siteSidebar"),menuToggle=$("menuToggle");menuToggle.addEventListener("click",()=>{const opened=sidebar.classList.toggle("open");menuToggle.setAttribute("aria-expanded",String(opened));menuToggle.textContent=opened?"✕":"☰"});sidebar.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{sidebar.classList.remove("open");menuToggle.setAttribute("aria-expanded","false");menuToggle.textContent="☰"}));
 function money(n){return Number(n||0).toLocaleString("en-US")}
@@ -123,6 +123,6 @@ $("send").addEventListener("click",async()=>{
   $("invoice").scrollIntoView({behavior:"smooth"});
  }catch(e){console.error(e);$("status").textContent="تعذر إنشاء الطلب: "+(e.message||"خطأ غير معروف")}finally{$("send").disabled=false}
 });
-try{const snap=await getDocs(query(collection(db,"products"),where("active","==",true)));products=snap.docs.map(d=>({id:d.id,...d.data()}));if(!products.length){$("products").innerHTML="<p class=\\"muted\\">لا توجد باقات منشورة حالياً. يمكن لمدير المتجر إضافة الباقات من لوحة الإدارة.</p>";}}catch(e){console.error("Products load failed:",e);$("products").innerHTML="<p class=\\"muted\\">تعذر تحميل الباقات حالياً. تحقق من اتصال الإنترنت أو حاول لاحقاً.</p>";}
-$("year").textContent=new Date().getFullYear();renderProducts();renderCart();
+try{const snap=await getDocs(query(collection(db,"products"),where("active","==",true)));products=snap.docs.map(d=>({id:d.id,...d.data()}));if(!products.length){$("products").innerHTML="<p class=\"muted\">لا توجد باقات منشورة حالياً. يمكن لمدير المتجر إضافة الباقات من لوحة الإدارة.</p>";}}catch(e){productsLoadFailed=true;console.error("Products load failed:",e);$("products").innerHTML="<p class=\"muted\">تعذر تحميل الباقات حالياً. تحقق من اتصال الإنترنت أو حاول لاحقاً.</p>";}
+$("year").textContent=new Date().getFullYear();renderProducts();if(!products.length){$("products").innerHTML=productsLoadFailed?"<p class=\"muted\">تعذر تحميل الباقات حالياً. تحقق من اتصال الإنترنت أو حاول لاحقاً.</p>":"<p class=\"muted\">لا توجد باقات منشورة حالياً. يمكن لمدير المتجر إضافتها من لوحة الإدارة.</p>";}renderCart();
 </script></body></html>
