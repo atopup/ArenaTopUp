@@ -1,0 +1,118 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isStoreAdmin() {
+      return signedIn()
+        && request.auth.token.email == "sudanstore09@gmail.com"
+        && request.auth.token.email_verified == true;
+    }
+
+    function productPath(id) {
+      return /databases/$(database)/documents/products/$(id);
+    }
+
+    function validItem(item) {
+      return item is map
+        && item.keys().hasAll(['productId', 'name', 'sdg', 'egp'])
+        && item.keys().hasOnly(['productId', 'name', 'sdg', 'egp'])
+        && item.productId is string
+        && item.productId.size() > 0
+        && exists(productPath(item.productId))
+        && get(productPath(item.productId)).data.active == true
+        && item.name == get(productPath(item.productId)).data.name
+        && item.sdg == get(productPath(item.productId)).data.sdg
+        && item.egp == get(productPath(item.productId)).data.egp;
+    }
+
+    function validItems(items) {
+      return items is list
+        && items.size() >= 1
+        && items.size() <= 5
+        && validItem(items[0])
+        && (items.size() < 2 || validItem(items[1]))
+        && (items.size() < 3 || validItem(items[2]))
+        && (items.size() < 4 || validItem(items[3]))
+        && (items.size() < 5 || validItem(items[4]));
+    }
+
+    function expectedTotal(items, currency) {
+      return (currency == 'SDG' ? items[0].sdg : items[0].egp)
+        + (items.size() > 1 ? (currency == 'SDG' ? items[1].sdg : items[1].egp) : 0)
+        + (items.size() > 2 ? (currency == 'SDG' ? items[2].sdg : items[2].egp) : 0)
+        + (items.size() > 3 ? (currency == 'SDG' ? items[3].sdg : items[3].egp) : 0)
+        + (items.size() > 4 ? (currency == 'SDG' ? items[4].sdg : items[4].egp) : 0);
+    }
+
+    function validProduct(data) {
+      return data.keys().hasAll(['name', 'sdg', 'egp', 'active'])
+        && data.name is string
+        && data.name.size() > 0
+        && data.name.size() <= 120
+        && data.sdg is int
+        && data.sdg > 0
+        && data.sdg <= 1000000000
+        && data.egp is int
+        && data.egp > 0
+        && data.egp <= 1000000000
+        && data.active is bool;
+    }
+
+    match /products/{productId} {
+      allow read: if isStoreAdmin() || resource.data.active == true;
+      allow create: if isStoreAdmin()
+        && validProduct(request.resource.data)
+        && request.resource.data.keys().hasOnly(['name', 'sdg', 'egp', 'active', 'createdAt']);
+      allow update: if isStoreAdmin()
+        && validProduct(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['name', 'sdg', 'egp', 'active', 'updatedAt']);
+      allow delete: if isStoreAdmin();
+    }
+
+    match /orders/{orderId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasAll([
+          'userId', 'customerEmail', 'items', 'playerID', 'payment',
+          'notes', 'currency', 'total', 'status', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'userId', 'customerEmail', 'items', 'playerID', 'payment',
+          'notes', 'currency', 'total', 'status', 'createdAt'
+        ])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.customerEmail == request.auth.token.email
+        && request.resource.data.playerID is string
+        && request.resource.data.playerID.size() > 0
+        && request.resource.data.playerID.size() <= 80
+        && request.resource.data.payment in ['بنكك', 'ماي كاشي', 'برافو', 'فوري', 'أوكاش']
+        && request.resource.data.notes is string
+        && request.resource.data.notes.size() <= 300
+        && request.resource.data.currency in ['SDG', 'EGP']
+        && validItems(request.resource.data.items)
+        && request.resource.data.total == expectedTotal(request.resource.data.items, request.resource.data.currency)
+        && request.resource.data.total > 0
+        && request.resource.data.total <= 1000000000
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdAt == request.time;
+
+      allow read: if isStoreAdmin()
+        || (signedIn() && resource.data.userId == request.auth.uid);
+
+      allow update: if isStoreAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['status', 'updatedAt'])
+        && request.resource.data.status in ['new', 'processing', 'completed', 'cancelled']
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
