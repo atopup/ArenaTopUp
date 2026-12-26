@@ -49,7 +49,8 @@ body{padding-right:250px}
 <footer>© <span id="year"></span> Arena TopUp</footer>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
-import { getFirestore, collection, getDocs, addDoc, serverTimestamp, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
+import { getFirestore, collection, getDocs, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-functions.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
 const firebaseConfig = {
   apiKey: "AIzaSyDBMEwuXyyr3eiz1sL99oh-4sZDI8Sf5ck",
@@ -61,12 +62,13 @@ const firebaseConfig = {
   measurementId: "G-EDMNC8RSBK"
 };
 const app=initializeApp(firebaseConfig), db=getFirestore(app), auth=getAuth(app);
+const createOrderOnServer=httpsCallable(getFunctions(app,"us-central1"),"createOrder");
 const defaults=[
 {name:"110 جوهرة",sdg:3600,egp:55,active:true},{name:"231 جوهرة",sdg:7500,egp:115,active:true},
 {name:"583 جوهرة",sdg:18000,egp:280,active:true},{name:"1180 جوهرة",sdg:35500,egp:550,active:true},
 {name:"2420 جوهرة",sdg:70500,egp:1100,active:true},{name:"عضوية أسبوعية",sdg:8600,egp:120,active:true},
 {name:"عضوية شهرية",sdg:40500,egp:530,active:true}];
-let products=defaults,cart=[];
+let products=[],cart=[];
 const $=id=>document.getElementById(id);
 const sidebar=$("siteSidebar"),menuToggle=$("menuToggle");menuToggle.addEventListener("click",()=>{const opened=sidebar.classList.toggle("open");menuToggle.setAttribute("aria-expanded",String(opened));menuToggle.textContent=opened?"✕":"☰"});sidebar.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{sidebar.classList.remove("open");menuToggle.setAttribute("aria-expanded","false");menuToggle.textContent="☰"}));
 function money(n){return Number(n||0).toLocaleString("en-US")}
@@ -74,7 +76,7 @@ function renderProducts(){
  const cur=$("currency").value, term=$("search").value.trim().toLowerCase();
  const shown=products.filter(p=>p.active!==false && p.name.toLowerCase().includes(term));
  $("products").innerHTML=shown.length?shown.map((p,i)=>`<article class="product"><div><b>${escapeHtml(p.name)}</b><span class="muted">${money(cur==="SDG"?p.sdg:p.egp)} ${cur}</span></div><button data-index="${i}">إضافة</button></article>`).join(""):'<p class="muted">لا توجد باقات مطابقة.</p>';
- $("products").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{const p=shown[Number(b.dataset.index)];cart.push({...p});renderCart()}));
+ $("products").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{const p=shown[Number(b.dataset.index)];cart.push({productId:p.id,name:p.name,sdg:p.sdg,egp:p.egp});renderCart()}));
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function renderCart(){
@@ -101,9 +103,9 @@ $("send").addEventListener("click",async()=>{
  if(!currentUser){$("status").textContent="سجّل الدخول أو أنشئ حساباً قبل إرسال الطلب.";$("account").scrollIntoView({behavior:"smooth"});return}
  if(!cart.length){$("status").textContent="أضف باقة واحدة على الأقل.";return}
  if(!id){$("status").textContent="أدخل Player ID أولاً.";return}
- const total=renderCart();$("send").disabled=true;$("status").textContent="جارٍ إنشاء الطلب والفاتورة...";
- try{const order={userId:currentUser.uid,customerEmail:currentUser.email,items:cart.map(p=>({name:p.name,sdg:Number(p.sdg),egp:Number(p.egp)})),playerID:id,payment,notes,currency:cur,total,status:"new",createdAt:serverTimestamp()};const ref=await addDoc(collection(db,"orders"),order);renderInvoice({...order,status:"new"},ref.id);cart=[];renderCart();$("playerId").value="";$("notes").value="";$("status").textContent="تم إنشاء طلبك بنجاح. رقم الطلب: "+ref.id;await loadCustomerOrders();$("invoice").scrollIntoView({behavior:"smooth"})}catch(e){console.error(e);$("status").textContent="تعذر حفظ الطلب: "+e.message}finally{$("send").disabled=false}
+ renderCart();$("send").disabled=true;$("status").textContent="جارٍ التحقق من الأسعار وإنشاء الطلب...";
+ try{const result=await createOrderOnServer({items:cart.map(p=>({productId:p.productId})),playerID:id,payment,notes,currency:cur});const data=result.data;const invoiceOrder={items:cart.map(p=>({name:p.name,sdg:Number(p.sdg),egp:Number(p.egp)})),playerID:id,payment,notes,currency:cur,total:data.total,status:"new"};renderInvoice(invoiceOrder,data.orderNumber);cart=[];renderCart();$("playerId").value="";$("notes").value="";$("status").textContent="تم إنشاء طلبك بنجاح. رقم الفاتورة: "+data.orderNumber;await loadCustomerOrders();$("invoice").scrollIntoView({behavior:"smooth"})}catch(e){console.error(e);$("status").textContent="تعذر إنشاء الطلب: "+(e.message||"خطأ غير معروف")}finally{$("send").disabled=false}
 });
-try{const snap=await getDocs(query(collection(db,"products"),where("active","==",true)));if(!snap.empty)products=snap.docs.map(d=>({id:d.id,...d.data()}));}catch(e){console.warn("Products fallback:",e)}
+try{const snap=await getDocs(query(collection(db,"products"),where("active","==",true)));products=snap.docs.map(d=>({id:d.id,...d.data()}));}catch(e){console.error("Products load failed:",e);$("products").textContent="تعذر تحميل الباقات. حاول مرة أخرى لاحقاً."}
 $("year").textContent=new Date().getFullYear();renderProducts();renderCart();
 </script></body></html>
