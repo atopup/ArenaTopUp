@@ -5,7 +5,11 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function verifiedCustomer() {\n      return signedIn() && request.auth.token.email_verified == true;\n    }\n\n    function isStoreAdmin() {
+    function verifiedCustomer() {
+      return signedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isStoreAdmin() {
       return signedIn()
         && request.auth.token.email == "sudanstore09@gmail.com"
         && request.auth.token.email_verified == true;
