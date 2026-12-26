@@ -45,7 +45,13 @@ body{padding-right:250px}
 <section class="cart" id="cart">
 <h2>🛒 سلة الطلبات</h2><div id="cartItems" class="muted">السلة فارغة</div><div id="total" class="total">الإجمالي: 0 SDG</div>
 <input id="playerId" placeholder="Player ID" maxlength="80">
-<select id="payment"><option>بنكك</option><option>ماي كاشي</option><option>برافو</option><option>فوري</option><option>أوكاش</option></select>
+<select id="payment"><option value="بنكك">بنكك</option><option value="ماي كاشي">ماي كاشي</option><option value="برافو">برافو</option><option value="فوري" disabled>فوري — قريباً</option><option value="أوكاش" disabled>أوكاش — قريباً</option><option value="مصرفك" disabled>مصرفك — قريباً</option></select>
+<div class="info-section" id="paymentDetails" style="margin:10px 0"><h3 style="color:#f5c542;margin-top:0">بيانات التحويل</h3><div id="paymentAccount"></div><p class="muted">حوّل المبلغ الإجمالي كما هو، ثم أدخل رقم العملية وأرفق صورة الإيصال. لا يُعد الطلب مدفوعاً إلا بعد مراجعة الإدارة.</p></div>
+<input id="paymentAmount" type="number" min="1" step="1" placeholder="المبلغ الذي حوّلته">
+<input id="transactionId" placeholder="رقم العملية / مرجع التحويل" maxlength="100">
+<label class="muted" for="receiptImage">صورة إيصال التحويل (JPG أو PNG أو WebP، حتى 5MB قبل الضغط)</label>
+<input id="receiptImage" type="file" accept="image/jpeg,image/png,image/webp">
+<p class="muted" id="receiptHint">سيتم ضغط الصورة تلقائياً قبل حفظها مع الطلب.</p>
 <input id="notes" placeholder="ملاحظات إضافية (اختياري)" maxlength="300">
 <button id="send" style="width:100%">تأكيد الطلب وإصدار الفاتورة</button><div id="status" class="status" role="status"></div>
 </section></main>
@@ -65,6 +71,14 @@ const firebaseConfig = {
 };
 const app=initializeApp(firebaseConfig), db=getFirestore(app), auth=getAuth(app);
 const ADMIN_EMAIL="sudanstore09@gmail.com";
+
+const paymentAccounts={"بنكك":{number:"7607998",name:"ميسون ابنعوف عوض محمد"},"ماي كاشي":{number:"400774522",bab:"07040077452298",name:"موس خالد"},"برافو":{number:"79560447",bab:"15019079560447",name:"موس خالد محمد موسى"}};
+function renderPaymentAccount(){const p=$("payment").value,a=paymentAccounts[p];$("paymentAccount").innerHTML=a?'<p><b>الوسيلة:</b> '+escapeHtml(p)+'</p><p><b>رقم الحساب:</b> '+escapeHtml(a.number)+'</p>'+(a.bab?'<p><b>رقم البيبان:</b> '+escapeHtml(a.bab)+'</p>':'')+'<p><b>اسم صاحب الحساب:</b> '+escapeHtml(a.name)+'</p>':'<p>هذه الوسيلة غير متاحة حالياً.</p>'}
+$("payment").addEventListener("change",renderPaymentAccount);
+$("currency").addEventListener("change",()=>{$("paymentAmount").value=renderCart()||""});
+async function compressReceipt(file){if(!file||!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("اختر صورة JPG أو PNG أو WebP.");if(file.size>5*1024*1024)throw new Error("حجم الصورة الأصلية يجب ألا يتجاوز 5MB.");const bitmap=await createImageBitmap(file);const scale=Math.min(1,1000/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));const ctx=canvas.getContext("2d");ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();let quality=.72,data=canvas.toDataURL("image/jpeg",quality);while(data.length>650000&&quality>.35){quality-=.08;data=canvas.toDataURL("image/jpeg",quality)}if(data.length>650000)throw new Error("تعذر ضغط الصورة إلى الحجم المسموح. اختر صورة أصغر أو أوضح.");return data}
+$("receiptImage").addEventListener("change",()=>{$("receiptHint").textContent=$("receiptImage").files[0]?"تم اختيار الصورة؛ ستُضغط عند إرسال الطلب.":"لم يتم اختيار صورة."});
+
 
 const defaults=[
 {name:"110 جوهرة",sdg:3600,egp:55,active:true},{name:"231 جوهرة",sdg:7500,egp:115,active:true},
@@ -101,28 +115,35 @@ $("openAccount").addEventListener("click",()=>$("accountDialog").showModal());
 $("sidebarAccount").addEventListener("click",e=>{e.preventDefault();sidebar.classList.remove("open");menuToggle.setAttribute("aria-expanded","false");$("accountDialog").showModal()});
 $("closeAccount").addEventListener("click",()=>$("accountDialog").close());
 function statusLabel(v){return ({new:"جديد",processing:"قيد التنفيذ",completed:"مكتمل",cancelled:"ملغي"})[v]||v||"جديد"}
-function renderInvoice(order,id){$("invoice").hidden=false;$("invoiceContent").innerHTML='<p><b>رقم الطلب:</b> '+escapeHtml(id)+'</p><p><b>حالة الطلب:</b> '+escapeHtml(statusLabel(order.status))+'</p><p><b>Player ID:</b> '+escapeHtml(order.playerID)+'</p><p><b>طريقة الدفع:</b> '+escapeHtml(order.payment)+'</p>'+order.items.map(p=>'<div class="line">'+escapeHtml(p.name)+' — '+money(order.currency==="SDG"?p.sdg:p.egp)+' '+escapeHtml(order.currency)+'</div>').join("")+'<div class="total">الإجمالي: '+money(order.total)+' '+escapeHtml(order.currency)+'</div>'}
+function paymentStatusLabel(v){return ({awaiting_review:"بانتظار مراجعة الدفع",approved:"تم تأكيد الدفع",rejected:"مرفوض — راجع الإدارة",unpaid:"لم يتم إرسال إثبات الدفع"})[v]||"بانتظار مراجعة الدفع"}
+function renderInvoice(order,id){$("invoice").hidden=false;$("invoiceContent").innerHTML='<p><b>رقم الطلب:</b> '+escapeHtml(id)+'</p><p><b>حالة الطلب:</b> '+escapeHtml(statusLabel(order.status))+'</p><p><b>حالة الدفع:</b> '+escapeHtml(paymentStatusLabel(order.paymentStatus))+'</p><p><b>Player ID:</b> '+escapeHtml(order.playerID)+'</p><p><b>طريقة الدفع:</b> '+escapeHtml(order.payment)+'</p>'+order.items.map(p=>'<div class="line">'+escapeHtml(p.name)+' — '+money(order.currency==="SDG"?p.sdg:p.egp)+' '+escapeHtml(order.currency)+'</div>').join("")+'<div class="total">الإجمالي: '+money(order.total)+' '+escapeHtml(order.currency)+'</div><p class="muted">سيتم تنفيذ الطلب بعد اعتماد إثبات الدفع من الإدارة.</p>'}
 $("printInvoice").addEventListener("click",()=>window.print());
 async function loadCustomerOrders(){if(stopOrdersListener){stopOrdersListener();stopOrdersListener=null}if(!currentUser){$("customerOrders").innerHTML="";$("ordersHint").textContent="سجّل الدخول لعرض طلباتك وفواتيرك.";return}const q=query(collection(db,"orders"),where("userId","==",currentUser.uid));stopOrdersListener=onSnapshot(q,snap=>{const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));$("ordersHint").textContent=rows.length?"طلباتك وفواتيرك — تتحدث تلقائياً:":"لا توجد طلبات حتى الآن.";$("customerOrders").innerHTML=rows.map(o=>'<div class="line"><b>طلب #'+escapeHtml(o.id)+'</b> — '+escapeHtml(statusLabel(o.status))+' — '+money(o.total)+' '+escapeHtml(o.currency)+' <button type="button" data-invoice="'+escapeHtml(o.id)+'">عرض الفاتورة</button></div>').join("");$("customerOrders").querySelectorAll("[data-invoice]").forEach(b=>b.addEventListener("click",()=>{const o=rows.find(x=>x.id===b.dataset.invoice);if(o)renderInvoice(o,o.id)}))},e=>{$("ordersHint").textContent="تعذر تحميل الطلبات: "+e.message})}
 $("siteSidebar").querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener("click",e=>{const key=a.getAttribute("href").slice(1);if(["about","support","privacy","terms"].includes(key)){e.preventDefault();const content={about:["من نحن","Arena TopUp منصة لاستقبال طلبات شحن الألعاب والبطاقات الرقمية بطريقة سهلة وواضحة."],support:["الدعم والتواصل",'للاستفسارات ومتابعة الطلبات تواصل معنا عبر <a href="https://wa.me/201035179385" target="_blank" rel="noopener">واتساب</a>.'],privacy:["سياسة الخصوصية","نستخدم بيانات الحساب والطلب لمعالجة طلباتك وعرض حالتها. لا نطلب كلمة مرور اللعبة أو كلمات المرور الشخصية."],terms:["الشروط والأحكام","تأكد من صحة Player ID وبيانات الطلب. يبدأ التنفيذ بعد مراجعة الطلب وتأكيد الدفع، وقد تختلف مدة التنفيذ حسب الخدمة."]};$("infoDialogContent").innerHTML="<h2>"+content[key][0]+"</h2><p>"+content[key][1]+"</p>";$("infoDialog").showModal()}}));
 $("closeInfo").addEventListener("click",()=>$("infoDialog").close());
 $("send").addEventListener("click",async()=>{
  const id=$("playerId").value.trim(),payment=$("payment").value,notes=$("notes").value.trim(),cur=$("currency").value;
+ const paymentAmount=Number($("paymentAmount").value),transactionId=$("transactionId").value.trim(),receiptFile=$("receiptImage").files[0];
  if(!currentUser){$("status").textContent="سجّل الدخول أو أنشئ حساباً قبل إرسال الطلب.";$("accountDialog").showModal();return}
  if(!cart.length){$("status").textContent="أضف باقة واحدة على الأقل.";return}
  if(!id){$("status").textContent="أدخل Player ID أولاً.";return}
- renderCart();$("send").disabled=true;$("status").textContent="جارٍ التحقق من الأسعار وإنشاء الطلب...";
+ if(!paymentAccounts[payment]){$("status").textContent="وسيلة الدفع المختارة غير متاحة حالياً.";return}
+ const expected=renderCart();if(!Number.isSafeInteger(paymentAmount)||paymentAmount!==expected){$("status").textContent="المبلغ المحوّل يجب أن يساوي الإجمالي تماماً ("+money(expected)+" "+cur+").";return}
+ if(transactionId.length<4){$("status").textContent="أدخل رقم العملية أو مرجع التحويل بشكل صحيح.";return}
+ if(!receiptFile){$("status").textContent="أرفق صورة إيصال التحويل أولاً.";return}
+ $("send").disabled=true;$("status").textContent="جارٍ ضغط الإيصال والتحقق من البيانات...";
  try{
   if(cart.length>5)throw new Error("الحد الأقصى 5 باقات في الطلب الواحد.");
   const items=cart.map(p=>({productId:p.productId,name:p.name,sdg:Number(p.sdg),egp:Number(p.egp)}));
   const total=items.reduce((sum,p)=>sum+(cur==="SDG"?p.sdg:p.egp),0);
-  const order={userId:currentUser.uid,customerEmail:currentUser.email,items,playerID:id,payment,notes,currency:cur,total,status:"new",createdAt:serverTimestamp()};
+  const receiptDataUrl=await compressReceipt(receiptFile);
+  const order={userId:currentUser.uid,customerEmail:currentUser.email,items,playerID:id,payment,notes,currency:cur,total,status:"new",paymentStatus:"awaiting_review",paymentAmount,transactionId,receiptDataUrl,createdAt:serverTimestamp()};
   const ref=await addDoc(collection(db,"orders"),order);
-  renderInvoice(order,ref.id);cart=[];renderCart();$("playerId").value="";$("notes").value="";
+  renderInvoice(order,ref.id);cart=[];renderCart();$("playerId").value="";$("notes").value="";$("paymentAmount").value="";$("transactionId").value="";$("receiptImage").value="";$("receiptHint").textContent="تم إرسال الإيصال مع الطلب.";
   $("status").textContent="تم إنشاء طلبك بنجاح. رقم الفاتورة: "+ref.id;
   $("invoice").scrollIntoView({behavior:"smooth"});
  }catch(e){console.error(e);$("status").textContent="تعذر إنشاء الطلب: "+(e.message||"خطأ غير معروف")}finally{$("send").disabled=false}
 });
 try{const snap=await getDocs(query(collection(db,"products"),where("active","==",true)));products=snap.docs.map(d=>({id:d.id,...d.data()}));if(!products.length){$("products").innerHTML="<p class=\"muted\">لا توجد باقات منشورة حالياً. يمكن لمدير المتجر إضافة الباقات من لوحة الإدارة.</p>";}}catch(e){productsLoadFailed=true;console.error("Products load failed:",e);$("products").innerHTML="<p class=\"muted\">تعذر تحميل الباقات حالياً. تحقق من اتصال الإنترنت أو حاول لاحقاً.</p>";}
-$("year").textContent=new Date().getFullYear();renderProducts();if(!products.length){$("products").innerHTML=productsLoadFailed?"<p class=\"muted\">تعذر تحميل الباقات حالياً. تحقق من اتصال الإنترنت أو حاول لاحقاً.</p>":"<p class=\"muted\">لا توجد باقات منشورة حالياً. يمكن لمدير المتجر إضافتها من لوحة الإدارة.</p>";}renderCart();
+$("year").textContent=new Date().getFullYear();renderPaymentAccount();$("paymentAmount").value=renderCart();renderProducts();if(!products.length){$("products").innerHTML=productsLoadFailed?"<p class=\"muted\">تعذر تحميل الباقات حالياً. تحقق من اتصال الإنترنت أو حاول لاحقاً.</p>":"<p class=\"muted\">لا توجد باقات منشورة حالياً. يمكن لمدير المتجر إضافتها من لوحة الإدارة.</p>";}renderCart();
 </script></body></html>
