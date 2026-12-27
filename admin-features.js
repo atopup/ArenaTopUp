@@ -64,5 +64,30 @@ function addLoyaltyButtons(){const box=$("orders");if(!box)return;box.querySelec
 
 function addOrderFilters(){const orders=$("orders");if(!orders||$("xOrderSearch"))return;const bar=document.createElement("div");bar.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0";bar.innerHTML='<input id="xOrderSearch" placeholder="بحث برقم الطلب أو البريد أو Player ID" style="flex:1;min-width:180px"><select id="xOrderFilter"><option value="all">كل الطلبات</option><option value="awaiting_review">بانتظار الدفع</option><option value="approved">مدفوع ومعتمد</option><option value="rejected">مرفوض</option></select>';orders.parentElement.insertBefore(bar,orders);const apply=()=>{const term=$("xOrderSearch").value.trim().toLowerCase(),filter=$("xOrderFilter").value;orders.querySelectorAll("tr").forEach((row,i)=>{if(i===0)return;const text=row.textContent.toLowerCase(),status=row.cells[7]?.textContent||"";row.hidden=!!(term&&!text.includes(term))||!!(filter!=="all"&&!status.includes(filter))})};bar.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",apply));bar.querySelectorAll("select").forEach(el=>el.addEventListener("change",apply));new MutationObserver(apply).observe(orders,{childList:true,subtree:true})}
 
-let observer;
-onAuthStateChanged(auth,u=>{if(u&&u.email?.trim().toLowerCase()==="sudanstore09@gmail.com"&&u.emailVerified){try{addPanel();addOrderFilters();const box=$("orders");if(box){if(observer)observer.disconnect();observer=new MutationObserver(addLoyaltyButtons);observer.observe(box,{childList:true,subtree:true});addLoyaltyButtons()}}catch(e){console.error("Admin extensions failed to initialize:",e)}}});
+let observer,booted=false;
+function bootAdminExtensions(){
+ const u=auth.currentUser,host=$("app");
+ if(!u||u.email?.trim().toLowerCase()!=="sudanstore09@gmail.com"||!u.emailVerified||!host||host.classList.contains("hidden"))return;
+ if(booted)return;
+ try{
+  addPanel();
+  addOrderFilters();
+  const box=$("orders");
+  if(box){if(observer)observer.disconnect();observer=new MutationObserver(addLoyaltyButtons);observer.observe(box,{childList:true,subtree:true});addLoyaltyButtons()}
+  booted=true;
+ }catch(e){
+  console.error("Admin extensions failed to initialize:",e);
+  let error=$("adminExtensionError");
+  if(!error){error=document.createElement("p");error.id="adminExtensionError";error.className="extra-admin";host.insertBefore(error,host.firstChild)}
+  error.textContent="تعذر تشغيل أقسام الإدارة الإضافية: "+(e?.message||String(e));
+ }
+}
+onAuthStateChanged(auth,()=>{bootAdminExtensions();});
+const adminHost=$("app");
+if(adminHost){
+ new MutationObserver(()=>bootAdminExtensions()).observe(adminHost,{attributes:true,attributeFilter:["class"]});
+}
+document.addEventListener("DOMContentLoaded",bootAdminExtensions);
+window.addEventListener("load",bootAdminExtensions);
+setTimeout(bootAdminExtensions,500);
+setTimeout(bootAdminExtensions,1500);
