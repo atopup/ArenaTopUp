@@ -166,7 +166,8 @@ $("send").addEventListener("click",async()=>{
   const ref=await addDoc(collection(db,"orders"),order);
   renderInvoice(order,ref.id);cart=[];renderCart();$("playerId").value="";$("notes").value="";$("paymentAmount").value="";$("transactionId").value="";$("receiptImage").value="";$("receiptHint").textContent="تم إرسال الإيصال مع الطلب.";
   $("status").textContent="تم إنشاء طلبك بنجاح. رقم الفاتورة: "+ref.id;
-  $("invoice").scrollIntoView({behavior:"smooth"});
+  document.querySelector('.site-sidebar a[data-page="orders"]')?.click();
+  requestAnimationFrame(()=>$("invoice").scrollIntoView({behavior:"smooth"}));
  }catch(e){console.error(e);$("status").textContent="تعذر إنشاء الطلب: "+(e.message||"خطأ غير معروف")}finally{$("send").disabled=false}
 });
 try{const snap=await getDocs(query(collection(db,"products"),where("active","==",true)));products=snap.docs.map(d=>({id:d.id,...d.data()}));if(!products.length){$("products").innerHTML="<p class=\"muted\">لا توجد باقات منشورة حالياً. يمكن لمدير المتجر إضافة الباقات من لوحة الإدارة.</p>";}}catch(e){productsLoadFailed=true;console.error("Products load failed:",e);$("products").innerHTML="<p class=\"muted\">تعذر تحميل الباقات حالياً. تحقق من اتصال الإنترنت أو حاول لاحقاً.</p>";}
