@@ -78,11 +78,9 @@ service cloud.firestore {
     }
 
     function validProduct(data) {
-      return data.keys().hasAll(['name', 'sdg', 'egp', 'active', 'category', 'customerFields'])
-        && data.category in ['freefire', 'pubg', 'fortnite', 'codm', 'canva', 'chatgpt', 'ai_other']
-        && data.customerFields is list
-        && data.customerFields.size() >= 1
-        && data.customerFields.size() <= 4
+      return data.keys().hasAll(['name', 'sdg', 'egp', 'active'])
+        && (!data.keys().hasAny(['category']) || data.category in ['freefire', 'pubg', 'fortnite', 'codm', 'canva', 'chatgpt', 'ai_other'])
+        && (!data.keys().hasAny(['customerFields']) || (data.customerFields is list && data.customerFields.size() >= 1 && data.customerFields.size() <= 4))
         && (!data.keys().hasAny(['imageUrl']) || (data.imageUrl is string && data.imageUrl.size() <= 1000 && (data.imageUrl.size() == 0 || data.imageUrl.matches('^https://.*'))))
         && data.name is string
         && data.name.size() > 0
@@ -100,6 +98,7 @@ service cloud.firestore {
       allow read: if isStoreAdmin() || resource.data.active == true;
       allow create: if isStoreAdmin()
         && validProduct(request.resource.data)
+        && request.resource.data.keys().hasAll(['category', 'customerFields'])
         && request.resource.data.keys().hasOnly(['name', 'sdg', 'egp', 'active', 'category', 'customerFields', 'imageUrl', 'createdAt']);
       allow update: if isStoreAdmin()
         && validProduct(request.resource.data)
