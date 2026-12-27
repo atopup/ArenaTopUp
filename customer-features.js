@@ -24,8 +24,9 @@ const productBox=$("products");if(productBox){const addFavs=()=>productBox.query
  const makePage=(id,title,description="")=>{const page=document.createElement("section");page.className="page-view";page.id="page-"+id;page.innerHTML='<h2 class="page-heading">'+title+'</h2>'+(description?'<p class="page-description">'+description+'</p>':"");main.appendChild(page);return page};
  const pages={
   home:makePage("home","مرحباً بك في Arena TopUp","كل خدمات الشحن والباقات في مكان واحد."),
-  products:makePage("products","🎮 الباقات","ابحث عن الباقة المناسبة وأضفها إلى سلتك."),
-  cart:makePage("cart","🛒 سلة الطلبات","راجع طلبك وبيانات الدفع قبل الإرسال."),
+  products:makePage("products","🎮 باقات الألعاب","باقات الشحن المتاحة للألعاب. اختر الباقة وأضفها إلى سلتك."),
+  subscriptions:makePage("subscriptions","💎 الاشتراكات الرقمية","اشتراكات Canva وChatGPT والخدمات الرقمية."),
+  cart:makePage("cart","🛒 سلة الطلبات","راجع الباقات التي اخترتها وبيانات الدفع قبل إرسال الطلب."),
   account:makePage("account","👤 حسابي","إدارة الملف الشخصي والمفضلة والإشعارات."),
   orders:makePage("orders","📦 طلباتي والفواتير","تابع حالة الطلبات وراجع فواتيرك."),
   support:makePage("support","💬 مركز الدعم","أرسل استفسارك وتابع رد فريق الدعم."),
@@ -34,8 +35,24 @@ const productBox=$("products");if(productBox){const addFavs=()=>productBox.query
  };
  const move=(selector,page)=>{const el=main.querySelector(":scope > "+selector);if(el)page.appendChild(el)};
  move(".hero",pages.home);move(".features",pages.home);move("#comingSoon",pages.home);
+ // Separate Canva and ChatGPT subscriptions from the general upcoming-services area.
+ const comingGrid=document.querySelector("#comingSoon .coming-grid");
+ if(comingGrid){
+  const subscriptionCards=Array.from(comingGrid.children).filter(card=>/Canva|ChatGPT/i.test(card.textContent));
+  if(subscriptionCards.length){
+   const subscriptionSection=document.createElement("section");
+   subscriptionSection.id="subscriptionCatalog";
+   subscriptionSection.className="info-section";
+   subscriptionSection.innerHTML='<p class="muted">اختر الخدمة الرقمية التي تريدها. هذه الخدمات ستظل موضحة بأنها قادمة إلى أن يتم تفعيل الطلب عليها.</p>';
+   const subscriptionGrid=document.createElement("div");
+   subscriptionGrid.className="coming-grid";
+   subscriptionCards.forEach(card=>subscriptionGrid.appendChild(card));
+   subscriptionSection.appendChild(subscriptionGrid);
+   main.appendChild(subscriptionSection);
+  }
+ }
  const toolsBar=main.querySelector(":scope > .tools");if(toolsBar)pages.products.appendChild(toolsBar);
- move("#products",pages.products);move("#cart",pages.cart);
+ move("#products",pages.products);move("#subscriptionCatalog",pages.subscriptions);move("#cart",pages.cart);
  move("#myOrders",pages.orders);move("#invoice",pages.orders);
  const hub=document.getElementById("customerHub");
  if(hub){
