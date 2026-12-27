@@ -45,7 +45,9 @@ const productBox=$("products");if(productBox){const addFavs=()=>productBox.query
  homeGrid.append(ai,games);pages.home.appendChild(homeGrid);
  ai.querySelector("button").onclick=()=>showPage("subscriptions");games.querySelector("button").onclick=()=>showPage("games");
  const available=window.arenaProducts||[];
- const categoryCard=(icon,title,desc,category)=>{const exists=available.some(p=>(p.category||"freefire")===category&&p.active!==false);const el=card(icon,title,desc,exists?"متاح الآن":"قريباً",exists?"عرض المنتجات":"لا توجد منتجات حالياً");if(exists)el.querySelector("button").onclick=()=>{window.setStoreCategory?.(category);showPage("products")};else el.querySelector("button").disabled=true;return el};
+ const categoryCard=(icon,title,desc,category)=>{const el=card(icon,title,desc,"قريباً","عرض المنتجات");el.dataset.category=category;el.querySelector("button").onclick=()=>{window.setStoreCategory?.(category);showPage("products")};return el};
+ const refreshCategoryCards=()=>{const list=window.arenaProducts||[];main.querySelectorAll("[data-category]").forEach(el=>{const category=el.dataset.category,exists=list.some(p=>(p.category||"freefire")===category&&p.active!==false);const badge=el.querySelector(".coming-label"),button=el.querySelector("button");if(badge)badge.textContent=exists?"متاح الآن":"قريباً";if(button){button.disabled=!exists;button.textContent=exists?"عرض المنتجات":"لا توجد منتجات حالياً";}})};
+ refreshCategoryCards();window.addEventListener("arena-products-updated",refreshCategoryCards);
  const gameGrid=document.createElement("div");gameGrid.className="coming-grid";
  gameGrid.append(categoryCard("assets/freefire.svg","Free Fire","باقات جواهر وعضويات Free Fire.","freefire"),categoryCard("assets/pubg.svg","PUBG Mobile","شدات وباقات PUBG Mobile.","pubg"),categoryCard("assets/fortnite.svg","Fortnite","خدمات وبطاقات Fortnite.","fortnite"),categoryCard("assets/codm.svg","Call of Duty Mobile","نقاط وخدمات Call of Duty Mobile.","codm"));
  pages.games.appendChild(gameGrid);
