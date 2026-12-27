@@ -100,4 +100,4 @@ async function loadOrders(page=orderPage){
 }
 function renderOrderPager(){const p=$("orderPager");if(!p)return;p.innerHTML="";const prev=document.createElement("button");prev.textContent="السابق";prev.disabled=orderPage===0;prev.onclick=()=>loadOrders(Math.max(0,orderPage-1));const label=document.createElement("span");label.className="muted";label.textContent="صفحة "+(orderPage+1)+" — 100 طلب كحد أقصى";const next=document.createElement("button");next.textContent="التالي";next.disabled=!orderHasNext;next.onclick=()=>loadOrders(orderPage+1);p.append(prev,label,next);
 }
-</script><script type="module" src="admin-features.js?v=20261227-4"></script></body></html>
+</script><script type="module" src="admin-features.js?v=20261227-5"></script></body></html>
