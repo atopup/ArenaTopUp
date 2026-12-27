@@ -68,7 +68,7 @@ $("restoreFreeFire").onclick=async()=>{
      reactivated++;
     }
    }else{
-    await addDoc(collection(db,"products"),{name,sdg,egp,category:"freefire",imageUrl:"assets/freefire.svg",active:true,customerFields:[{key:"playerID",label:"Player ID",placeholder:"مثال: 123456789",help:"افتح Free Fire ثم اضغط صورة الملف الشخصي أعلى الشاشة؛ ستجد UID أسفل اسمك.",required:true}],createdAt:serverTimestamp()});
+    await addDoc(collection(db,"products"),{name,sdg,egp,category:"freefire",imageUrl:"",active:true,customerFields:[{key:"playerID",label:"Player ID",placeholder:"مثال: 123456789",help:"افتح Free Fire ثم اضغط صورة الملف الشخصي أعلى الشاشة؛ ستجد UID أسفل اسمك.",required:true}],createdAt:serverTimestamp()});
     added++;
    }
   }
