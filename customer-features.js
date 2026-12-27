@@ -33,7 +33,8 @@ const productBox=$("products");if(productBox){const addFavs=()=>productBox.query
   orders:makePage("orders","📦 طلباتي والفواتير","تابع حالة الطلبات وراجع فواتيرك."),
   support:makePage("support","💬 مركز الدعم","أرسل استفسارك وتابع رد فريق الدعم."),
   loyalty:makePage("loyalty","⭐ نقاط الولاء","رصيد نقاطك وسجل النقاط المكتسبة."),
-  info:makePage("info","ℹ️ معلومات المتجر","معلومات وسياسات Arena TopUp.")
+  info:makePage("info","ℹ️ معلومات المتجر","معلومات وسياسات Arena TopUp."),
+  reviews:makePage("reviews","⭐ قيّم متجر Arena TopUp","رأيك يساعدنا على تحسين خدماتنا وتطوير تجربة المتجر.")
  };
  const move=(sel,page)=>{const el=main.querySelector(":scope > "+sel);if(el)page.appendChild(el)};
  move(".hero",pages.home);move(".features",pages.home);
@@ -64,8 +65,18 @@ const productBox=$("products");if(productBox){const addFavs=()=>productBox.query
   if(timeline)pages.orders.appendChild(timeline);if(loyalty)pages.loyalty.appendChild(loyalty);
   [unread,favCount,account,favorites,notifications].filter(Boolean).forEach(x=>pages.account.appendChild(x));if(support)pages.support.appendChild(support);hub.remove();
  }
- const about=document.createElement("section");about.className="info-section";about.innerHTML="<h2>من نحن</h2><p>Arena TopUp منصة لاستقبال طلبات شحن الألعاب والبطاقات الرقمية بطريقة سهلة وواضحة.</p>";pages.info.appendChild(about);
+ const about=document.createElement("section");about.className="info-section";about.innerHTML="<h2>من نحن</h2><p>مرحباً بك في Arena TopUp! أنا موسى، مؤسس المتجر وصاحب فكرته. مهتم بالتقنية والألعاب، وأسعى من خلال Arena TopUp إلى تقديم تجربة سهلة وواضحة لطلب شحن الألعاب والاشتراكات الرقمية، مع الاهتمام بسرعة الخدمة ورضا العملاء.</p><p class=muted>نعمل باستمرار على تطوير المتجر وإضافة خدمات جديدة لتلبية احتياجات عملائنا.</p><a class=contact-whatsapp href=https://wa.me/201035179385 target=_blank rel=noopener>تواصل مع موسى عبر واتساب</a>";pages.info.appendChild(about);
  const policy=document.createElement("section");policy.className="info-section";policy.innerHTML="<h2>سياسة الخصوصية</h2><p>نستخدم بيانات الحساب والطلب لمعالجة طلباتك وعرض حالتها. لا نطلب كلمة مرور اللعبة أو كلمات المرور الشخصية.</p><h2>الشروط والأحكام</h2><p>تأكد من صحة Player ID وبيانات الطلب. يبدأ التنفيذ بعد مراجعة الطلب وتأكيد الدفع، وقد تختلف مدة التنفيذ حسب الخدمة.</p>";pages.info.appendChild(policy);
+ const reviewBox=document.createElement("section");
+ reviewBox.className="info-section store-review";
+ reviewBox.innerHTML='<h3>شاركنا رأيك</h3><label for="storeRating">تقييمك للمتجر</label><select id="storeRating"><option value="5">⭐⭐⭐⭐⭐ — ممتاز</option><option value="4">⭐⭐⭐⭐ — جيد جداً</option><option value="3">⭐⭐⭐ — جيد</option><option value="2">⭐⭐ — يحتاج تحسين</option><option value="1">⭐ — غير راضٍ</option></select><label for="storeReviewText">ملاحظاتك (اختياري)</label><textarea id="storeReviewText" rows="4" maxlength="700" placeholder="اكتب رأيك أو اقتراحك لتطوير المتجر..."></textarea><button type="button" id="sendStoreReview">إرسال التقييم عبر واتساب</button><p class="muted">سيُفتح واتساب برسالة تحتوي على تقييمك لتأكيد إرسالها.</p>';
+ pages.reviews.appendChild(reviewBox);
+ reviewBox.querySelector("#sendStoreReview").addEventListener("click",()=>{
+  const rating=reviewBox.querySelector("#storeRating").value;
+  const comment=reviewBox.querySelector("#storeReviewText").value.trim();
+  const message="تقييم متجر Arena TopUp\\nالتقييم: "+"⭐".repeat(Number(rating))+" ("+rating+"/5)\\nالملاحظات: "+(comment||"بدون ملاحظات");
+  window.open("https://wa.me/201035179385?text="+encodeURIComponent(message),"_blank","noopener");
+ });
  const links=Array.from(document.querySelectorAll(".site-sidebar a[data-page]"));let currentPage="home",pageHistory=[];
  function showPage(key,updateHash=true){
   if(!pages[key])key="home";if(updateHash&&key!==currentPage)pageHistory.push(currentPage);currentPage=key;
