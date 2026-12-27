@@ -57,7 +57,12 @@ $("restoreFreeFire").onclick=async()=>{
  try{
   const snap=await getDocs(collection(db,"products"));
   const existing=snap.docs.filter(d=>(d.data().category||"freefire")==="freefire");
-  if(existing.length){msg.textContent="توجد بالفعل "+existing.length+" باقة Free Fire في قاعدة البيانات. لم نضف نسخاً مكررة. راجع حالتها من جدول المنتجات وأظهر الباقات المخفية.";return}
+  if(existing.length){
+   const hidden=existing.filter(d=>d.data().active===false);
+   for(const d of hidden) await updateDoc(doc(db,"products",d.id),{active:true,category:"freefire",updatedAt:serverTimestamp()});
+   msg.textContent=hidden.length?"تم إظهار "+hidden.length+" باقة Free Fire مخفية. لم نضف أي نسخ مكررة.":"باقات Free Fire موجودة بالفعل ونشطة؛ لم نضف نسخاً مكررة.";
+   await loadProducts();return;
+  }
   const packs=[["110 جوهرة",3600,55],["231 جوهرة",7500,115],["583 جوهرة",18000,280],["1180 جوهرة",35500,550],["2420 جوهرة",70500,1100],["عضوية أسبوعية",8600,120],["عضوية شهرية",40500,530]];
   for(const [name,sdg,egp] of packs){
    await addDoc(collection(db,"products"),{name,sdg,egp,category:"freefire",imageUrl:"",active:true,customerFields:[{key:"playerID",label:"Player ID",placeholder:"مثال: 123456789",help:"افتح Free Fire ثم اضغط صورة الملف الشخصي أعلى الشاشة؛ ستجد UID أسفل اسمك.",required:true}],createdAt:serverTimestamp()});
