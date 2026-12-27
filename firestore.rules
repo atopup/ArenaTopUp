@@ -32,15 +32,41 @@ service cloud.firestore {
         && item.egp == get(productPath(item.productId)).data.egp;
     }
 
+    function productCategory(item) {
+      return get(productPath(item.productId)).data.keys().hasAny(['category'])
+        ? get(productPath(item.productId)).data.category : 'freefire';
+    }
+
     function validItems(items) {
       return items is list
         && items.size() >= 1
         && items.size() <= 5
         && validItem(items[0])
-        && (items.size() < 2 || validItem(items[1]))
-        && (items.size() < 3 || validItem(items[2]))
-        && (items.size() < 4 || validItem(items[3]))
-        && (items.size() < 5 || validItem(items[4]));
+        && (items.size() < 2 || (validItem(items[1]) && productCategory(items[1]) == productCategory(items[0])))
+        && (items.size() < 3 || (validItem(items[2]) && productCategory(items[2]) == productCategory(items[0])))
+        && (items.size() < 4 || (validItem(items[3]) && productCategory(items[3]) == productCategory(items[0])))
+        && (items.size() < 5 || (validItem(items[4]) && productCategory(items[4]) == productCategory(items[0])));
+    }
+
+    function validCustomerData(data, category) {
+      return data is map
+        && data.keys().size() >= 1
+        && data.keys().hasOnly(['playerID', 'characterUID', 'epicAccountID', 'codmUID', 'codmPlayerID', 'accountEmail', 'plan', 'serviceDetails'])
+        && (!data.keys().hasAny(['playerID']) || (data.playerID is string && data.playerID.size() > 0 && data.playerID.size() <= 160))
+        && (!data.keys().hasAny(['characterUID']) || (data.characterUID is string && data.characterUID.size() > 0 && data.characterUID.size() <= 160))
+        && (!data.keys().hasAny(['epicAccountID']) || (data.epicAccountID is string && data.epicAccountID.size() > 0 && data.epicAccountID.size() <= 160))
+        && (!data.keys().hasAny(['codmUID']) || (data.codmUID is string && data.codmUID.size() > 0 && data.codmUID.size() <= 160))
+        && (!data.keys().hasAny(['codmPlayerID']) || (data.codmPlayerID is string && data.codmPlayerID.size() > 0 && data.codmPlayerID.size() <= 160))
+        && (!data.keys().hasAny(['accountEmail']) || (data.accountEmail is string && data.accountEmail.size() > 0 && data.accountEmail.size() <= 160))
+        && (!data.keys().hasAny(['plan']) || (data.plan is string && data.plan.size() > 0 && data.plan.size() <= 160))
+        && (!data.keys().hasAny(['serviceDetails']) || (data.serviceDetails is string && data.serviceDetails.size() > 0 && data.serviceDetails.size() <= 160))
+        && (category == 'freefire' ? data.keys().hasAll(['playerID']) :
+            category == 'pubg' ? data.keys().hasAll(['characterUID']) :
+            category == 'fortnite' ? data.keys().hasAll(['epicAccountID']) :
+            category == 'codm' ? data.keys().hasAll(['codmUID', 'codmPlayerID']) :
+            category == 'canva' ? data.keys().hasAll(['accountEmail', 'plan']) :
+            category == 'chatgpt' ? data.keys().hasAll(['accountEmail', 'plan']) :
+            category == 'ai_other' ? data.keys().hasAll(['accountEmail', 'serviceDetails']) : false);
     }
 
     function expectedTotal(items, currency) {
@@ -52,7 +78,12 @@ service cloud.firestore {
     }
 
     function validProduct(data) {
-      return data.keys().hasAll(['name', 'sdg', 'egp', 'active'])
+      return data.keys().hasAll(['name', 'sdg', 'egp', 'active', 'category', 'customerFields'])
+        && data.category in ['freefire', 'pubg', 'fortnite', 'codm', 'canva', 'chatgpt', 'ai_other']
+        && data.customerFields is list
+        && data.customerFields.size() >= 1
+        && data.customerFields.size() <= 4
+        && (!data.keys().hasAny(['imageUrl']) || (data.imageUrl is string && data.imageUrl.size() <= 1000 && data.imageUrl.matches('^https://.*')))
         && data.name is string
         && data.name.size() > 0
         && data.name.size() <= 120
@@ -69,31 +100,29 @@ service cloud.firestore {
       allow read: if isStoreAdmin() || resource.data.active == true;
       allow create: if isStoreAdmin()
         && validProduct(request.resource.data)
-        && request.resource.data.keys().hasOnly(['name', 'sdg', 'egp', 'active', 'createdAt']);
+        && request.resource.data.keys().hasOnly(['name', 'sdg', 'egp', 'active', 'category', 'customerFields', 'imageUrl', 'createdAt']);
       allow update: if isStoreAdmin()
         && validProduct(request.resource.data)
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['name', 'sdg', 'egp', 'active', 'updatedAt']);
+          .hasOnly(['name', 'sdg', 'egp', 'active', 'category', 'customerFields', 'imageUrl', 'updatedAt']);
       allow delete: if isStoreAdmin();
     }
 
     match /orders/{orderId} {
       allow create: if verifiedCustomer()
         && request.resource.data.keys().hasAll([
-          'userId', 'customerEmail', 'items', 'playerID', 'payment',
+          'userId', 'customerEmail', 'items', 'customerData', 'payment',
           'notes', 'currency', 'total', 'status', 'paymentStatus',
           'paymentAmount', 'transactionId', 'receiptDataUrl', 'createdAt'
         ])
         && request.resource.data.keys().hasOnly([
-          'userId', 'customerEmail', 'items', 'playerID', 'payment',
+          'userId', 'customerEmail', 'items', 'customerData', 'payment',
           'notes', 'currency', 'total', 'status', 'paymentStatus',
           'paymentAmount', 'transactionId', 'receiptDataUrl', 'createdAt'
         ])
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.customerEmail == request.auth.token.email
-        && request.resource.data.playerID is string
-        && request.resource.data.playerID.size() > 0
-        && request.resource.data.playerID.size() <= 80
+        && validCustomerData(request.resource.data.customerData, productCategory(request.resource.data.items[0]))
         && request.resource.data.payment in ['بنكك', 'ماي كاشي', 'برافو']
         && request.resource.data.notes is string
         && request.resource.data.notes.size() <= 300
