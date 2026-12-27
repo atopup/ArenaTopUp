@@ -63,7 +63,7 @@ service cloud.firestore {
         && (category == 'freefire' ? data.keys().hasAll(['playerID']) :
             category == 'pubg' ? data.keys().hasAll(['characterUID']) :
             category == 'fortnite' ? data.keys().hasAll(['epicAccountID']) :
-            category == 'codm' ? data.keys().hasAll(['codmUID', 'codmPlayerID']) :
+            category == 'codm' ? data.keys().hasAll(['codmPlayerID']) :
             category == 'canva' ? data.keys().hasAll(['accountEmail', 'plan']) :
             category == 'chatgpt' ? data.keys().hasAll(['accountEmail', 'plan']) :
             category == 'ai_other' ? data.keys().hasAll(['accountEmail', 'serviceDetails']) : false);
