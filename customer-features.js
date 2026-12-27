@@ -74,7 +74,7 @@ const productBox=$("products");if(productBox){const addFavs=()=>productBox.query
   window.scrollTo({top:0,behavior:"smooth"});
  }
  links.forEach(a=>a.addEventListener("click",e=>{e.preventDefault();showPage(a.dataset.page)}));
- main.querySelectorAll("[data-page-back]").forEach(b=>b.addEventListener("click",()=>showPage(pageHistory.pop()||"home",false)));
+ main.querySelectorAll("[data-page-back]").forEach(b=>b.addEventListener("click",()=>{const target=pageHistory.pop()||"home";showPage(target,false);history.replaceState(null,"","#page-"+target)}));
  const initial=location.hash.startsWith("#page-")?location.hash.slice(6):"home";showPage(initial,false);
  window.addEventListener("hashchange",()=>{if(location.hash.startsWith("#page-"))showPage(location.hash.slice(6),false)});
 })();
