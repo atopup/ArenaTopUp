@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080a10">
+<title>تأكيد البريد الإلكتروني | Arena TopUp</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at top,#26334b,#080a10 65%);color:#f4f6fb;font-family:Tahoma,Arial,sans-serif}.card{width:min(100%,460px);padding:30px 24px;text-align:center;background:#111827;border:1px solid #b98a2b;border-radius:20px;box-shadow:0 20px 60px #0008}h1{color:#ffd45a;font-size:25px}p{line-height:1.9;color:#c1cbe0}#status{font-weight:bold;color:#ffda72}.spinner{width:30px;height:30px;margin:18px auto;border:3px solid #35445d;border-top-color:#ffd45a;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}a{display:inline-block;margin-top:12px;padding:12px 20px;border-radius:12px;background:linear-gradient(120deg,#ffe18a,#e4a92b);color:#17120a;text-decoration:none;font-weight:bold}
+</style>
+</head>
+<body>
+<main class="card">
+<h1>🎮 Arena TopUp</h1>
+<p id="status">جارٍ التحقق من رابط البريد الإلكتروني...</p>
+<div class="spinner" id="spinner"></div>
+<p id="detail">يرجى الانتظار، سنعيد توجيهك إلى المتجر تلقائياً بعد التأكيد.</p>
+<a id="homeLink" href="https://atopup.github.io/ArenaTopUp/" hidden>العودة إلى المتجر</a>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
+import {getAuth,applyActionCode} from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
+const firebaseConfig={
+ apiKey:"AIzaSyDBMEwuXyyr3eiz1sL99oh-4sZDI8Sf5ck",
+ authDomain:"arenatopup09.firebaseapp.com",
+ projectId:"arenatopup09",
+ storageBucket:"arenatopup09.firebasestorage.app",
+ messagingSenderId:"26967872918",
+ appId:"1:26967872918:web:da333cb50f309922b579b7"
+};
+const home="https://atopup.github.io/ArenaTopUp/";
+const statusEl=document.getElementById("status");
+const detailEl=document.getElementById("detail");
+const spinner=document.getElementById("spinner");
+const homeLink=document.getElementById("homeLink");
+function fail(message){
+ statusEl.textContent="تعذر تأكيد البريد الإلكتروني";
+ detailEl.textContent=message;
+ spinner.hidden=true;
+ homeLink.hidden=false;
+}
+try{
+ const params=new URLSearchParams(location.search);
+ const mode=params.get("mode");
+ const code=params.get("oobCode");
+ const requested=params.get("continueUrl");
+ let destination=home;
+ if(requested){
+  try{
+   const parsed=new URL(requested);
+   if(parsed.origin==="https://atopup.github.io" && parsed.pathname.startsWith("/ArenaTopUp")) destination=parsed.href;
+  }catch{}
+ }
+ if(mode!=="verifyEmail" || !code) throw new Error("رابط التحقق غير مكتمل أو غير صالح. اطلب إرسال رابط تحقق جديد من المتجر.");
+ const app=initializeApp(firebaseConfig);
+ await applyActionCode(getAuth(app),code);
+ statusEl.textContent="تم تأكيد بريدك الإلكتروني بنجاح ✓";
+ detailEl.textContent="سيتم نقلك إلى Arena TopUp الآن...";
+ spinner.hidden=true;
+ homeLink.href=destination;
+ homeLink.hidden=false;
+ setTimeout(()=>location.replace(destination),1400);
+}catch(error){
+ fail(error?.message || "انتهت صلاحية الرابط أو تم استخدامه من قبل. اطلب رابط تحقق جديداً.");
+}
+</script>
+</body>
+</html>
