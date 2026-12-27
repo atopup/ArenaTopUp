@@ -27,7 +27,7 @@ function addPanel(){
  const orderPage=makePage("orders","إدارة الطلبات","مراجعة بيانات العملاء وحالات الدفع والتنفيذ.");
  const paymentPage=makePage("payments","مراجعة المدفوعات","تحقق من التحويل والإيصال قبل اعتماد الدفع.");
  paymentPage.insertAdjacentHTML("beforeend",'<section class="admin-card"><div id="xPaymentSummary" class="payment-summary"></div><div class="payment-toolbar"><input id="xPaymentSearch" placeholder="بحث برقم الطلب أو البريد أو رقم العملية"><select id="xPaymentFilter"><option value="awaiting_review">بانتظار المراجعة</option><option value="all">كل الحالات</option><option value="approved">معتمد</option><option value="rejected">مرفوض</option></select><button type="button" id="xPaymentRefresh">تحديث</button></div><div id="xPayments" class="scroll">جارٍ تحميل المدفوعات...</div></section>');
- $("xPaymentRefresh").onclick=()=>loadPayments().catch(e=>alert("تعذر تحديث المدفوعات: "+e.message));
+ paymentPage.querySelector("#xPaymentRefresh").onclick=()=>loadPayments().catch(e=>alert("تعذر تحديث المدفوعات: "+e.message));
  const reviewPage=makePage("reviews","تقييمات العملاء","مراجعة التقييمات واعتمادها أو رفضها أو حذفها.");
  reviewPage.insertAdjacentHTML("beforeend",'<section class="admin-card"><div id="xReviews" class="scroll">جارٍ تحميل التقييمات...</div></section>');
  const supportPage=makePage("support","مركز الدعم","متابعة تذاكر العملاء وكتابة الردود وإغلاق الطلبات.");
