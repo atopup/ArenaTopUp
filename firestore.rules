@@ -83,7 +83,7 @@ service cloud.firestore {
         && data.customerFields is list
         && data.customerFields.size() >= 1
         && data.customerFields.size() <= 4
-        && (!data.keys().hasAny(['imageUrl']) || (data.imageUrl is string && data.imageUrl.size() <= 1000 && data.imageUrl.matches('^https://.*')))
+        && (!data.keys().hasAny(['imageUrl']) || (data.imageUrl is string && data.imageUrl.size() <= 1000 && (data.imageUrl.size() == 0 || data.imageUrl.matches('^https://.*'))))
         && data.name is string
         && data.name.size() > 0
         && data.name.size() <= 120
