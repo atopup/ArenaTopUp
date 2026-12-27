@@ -22,7 +22,7 @@ const productBox=$("products");if(productBox){const addFavs=()=>productBox.query
 
 (function setupCustomerPages(){
  const main=document.querySelector("main"); if(!main || document.getElementById("page-home")) return;
- const makePage=(id,title,description="")=>{const p=document.createElement("section");p.className="page-view";p.id="page-"+id;p.innerHTML='<h2 class="page-heading">'+title+'</h2>'+(description?'<p class="page-description">'+description+'</p>':"");main.appendChild(p);return p};
+ const makePage=(id,title,description="")=>{const p=document.createElement("section");p.className="page-view";p.id="page-"+id;p.innerHTML=(id==="home"?"":'<button type="button" class="page-back" data-page-back style="margin:8px 0 14px">← رجوع</button>')+'<h2 class="page-heading">'+title+'</h2>'+(description?'<p class="page-description">'+description+'</p>':"");main.appendChild(p);return p};
  const pages={
   home:makePage("home","مرحباً بك في Arena TopUp","اختر نوع الخدمة التي تريدها للبدء."),
   games:makePage("games","🎮 شحن الألعاب","اختر اللعبة التي تريد شحنها."),
@@ -44,13 +44,13 @@ const productBox=$("products");if(productBox){const addFavs=()=>productBox.query
  const games=card("🎮","شحن الألعاب","Free Fire وPUBG وFortnite وCall of Duty والمزيد.","استكشف الألعاب","عرض الألعاب");
  homeGrid.append(ai,games);pages.home.appendChild(homeGrid);
  ai.querySelector("button").onclick=()=>showPage("subscriptions");games.querySelector("button").onclick=()=>showPage("games");
+ const available=window.arenaProducts||[];
+ const categoryCard=(icon,title,desc,category)=>{const exists=available.some(p=>(p.category||"freefire")===category&&p.active!==false);const el=card(icon,title,desc,exists?"متاح الآن":"قريباً",exists?"عرض المنتجات":"لا توجد منتجات حالياً");if(exists)el.querySelector("button").onclick=()=>{window.setStoreCategory?.(category);showPage("products")};else el.querySelector("button").disabled=true;return el};
  const gameGrid=document.createElement("div");gameGrid.className="coming-grid";
- const ff=card("🔥","Free Fire","باقات جواهر وعضويات Free Fire.","متاح الآن","عرض باقات Free Fire");
- ff.querySelector("button").onclick=()=>showPage("products");gameGrid.appendChild(ff);
- [["🎯","PUBG Mobile"],["🪂","Fortnite"],["⚔️","Call of Duty"],["🎮","ألعاب أخرى"]].forEach(([i,n])=>gameGrid.appendChild(card(i,n,"خدمة شحن اللعبة ستتوفر قريباً.","قريباً","غير متاح حالياً")));
+ gameGrid.append(categoryCard("🔥","Free Fire","باقات جواهر وعضويات Free Fire.","freefire"),categoryCard("🎯","PUBG Mobile","شدات وباقات PUBG Mobile.","pubg"),categoryCard("🪂","Fortnite","خدمات وبطاقات Fortnite.","fortnite"),categoryCard("⚔️","Call of Duty Mobile","نقاط وخدمات Call of Duty Mobile.","codm"));
  pages.games.appendChild(gameGrid);
  const aiGrid=document.createElement("div");aiGrid.className="coming-grid";
- [["🎨","Canva","اشتراكات وخطط Canva."],["🤖","ChatGPT","خطط واشتراكات ChatGPT."],["✨","تطبيقات ذكاء اصطناعي أخرى","خدمات وأدوات إضافية."]].forEach(([i,n,d])=>aiGrid.appendChild(card(i,n,d,"قريباً","غير متاح حالياً")));
+ aiGrid.append(categoryCard("🎨","Canva","اشتراكات وخطط Canva.","canva"),categoryCard("🤖","ChatGPT","خطط واشتراكات ChatGPT.","chatgpt"),categoryCard("✨","تطبيقات ذكاء اصطناعي أخرى","خدمات وأدوات إضافية.","ai_other"));
  pages.subscriptions.appendChild(aiGrid);oldComing?.remove();
  const toolsBar=main.querySelector(":scope > .tools");if(toolsBar)pages.products.appendChild(toolsBar);
  move("#products",pages.products);move("#cart",pages.cart);move("#myOrders",pages.orders);move("#invoice",pages.orders);
@@ -64,9 +64,9 @@ const productBox=$("products");if(productBox){const addFavs=()=>productBox.query
  }
  const about=document.createElement("section");about.className="info-section";about.innerHTML="<h2>من نحن</h2><p>Arena TopUp منصة لاستقبال طلبات شحن الألعاب والبطاقات الرقمية بطريقة سهلة وواضحة.</p>";pages.info.appendChild(about);
  const policy=document.createElement("section");policy.className="info-section";policy.innerHTML="<h2>سياسة الخصوصية</h2><p>نستخدم بيانات الحساب والطلب لمعالجة طلباتك وعرض حالتها. لا نطلب كلمة مرور اللعبة أو كلمات المرور الشخصية.</p><h2>الشروط والأحكام</h2><p>تأكد من صحة Player ID وبيانات الطلب. يبدأ التنفيذ بعد مراجعة الطلب وتأكيد الدفع، وقد تختلف مدة التنفيذ حسب الخدمة.</p>";pages.info.appendChild(policy);
- const links=Array.from(document.querySelectorAll(".site-sidebar a[data-page]"));
+ const links=Array.from(document.querySelectorAll(".site-sidebar a[data-page]"));let currentPage="home",pageHistory=[];
  function showPage(key,updateHash=true){
-  if(!pages[key])key="home";
+  if(!pages[key])key="home";if(updateHash&&key!==currentPage)pageHistory.push(currentPage);currentPage=key;
   Object.entries(pages).forEach(([name,node])=>node.classList.toggle("active",name===key));
   links.forEach(a=>{const active=a.dataset.page===key;a.classList.toggle("active",active);if(active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   if(updateHash)history.replaceState(null,"","#page-"+key);
@@ -74,6 +74,7 @@ const productBox=$("products");if(productBox){const addFavs=()=>productBox.query
   window.scrollTo({top:0,behavior:"smooth"});
  }
  links.forEach(a=>a.addEventListener("click",e=>{e.preventDefault();showPage(a.dataset.page)}));
+ main.querySelectorAll("[data-page-back]").forEach(b=>b.addEventListener("click",()=>showPage(pageHistory.pop()||"home",false)));
  const initial=location.hash.startsWith("#page-")?location.hash.slice(6):"home";showPage(initial,false);
  window.addEventListener("hashchange",()=>{if(location.hash.startsWith("#page-"))showPage(location.hash.slice(6),false)});
 })();
