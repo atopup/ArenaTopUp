@@ -20,7 +20,7 @@ td,th{padding:12px;border-color:#493b20}
 <section id="app" class="hidden">
 <div class="panel row"><strong id="who"></strong><button id="logout" class="danger">تسجيل خروج</button></div>
 <section class="panel"><h2>إضافة / تعديل منتج</h2><div class="row"><input id="name" placeholder="اسم الباقة"><input id="sdg" type="number" min="1" step="1" placeholder="السعر SDG"><input id="egp" type="number" min="1" step="1" placeholder="السعر EGP"><input id="pid" type="hidden"></div><div class="row"><select id="category"><option value="freefire">Free Fire</option><option value="pubg">PUBG Mobile</option><option value="fortnite">Fortnite</option><option value="codm">Call of Duty Mobile</option><option value="canva">Canva</option><option value="chatgpt">ChatGPT</option><option value="ai_other">تطبيقات AI أخرى</option></select><input id="imageUrl" type="url" placeholder="رابط صورة المنتج (اختياري)"></div><label for="customerFields">حقول بيانات العميل — سطر لكل حقل بصيغة: key|اسم الحقل|مثال|مكان العثور عليه|إلزامي (true/false)</label><textarea id="customerFields" rows="5" style="width:100%;background:#1c1a15;color:white;border:1px solid #5a4a25;border-radius:8px;padding:12px;font:inherit" placeholder="playerID|Player ID|مثال: 123456789|افتح اللعبة واضغط صورة الملف الشخصي...|true"></textarea><p class="muted">اختر نوع الخدمة أولاً؛ ستُملأ الحقول المقترحة تلقائياً ويمكنك تعديل نصوص الإرشاد. لا تطلب كلمة مرور أو رمز تحقق من العميل.</p><button id="saveProduct">حفظ المنتج</button><button id="clearProduct">تفريغ الحقول</button><p id="productMsg" class="msg"></p></section>
-<section class="panel"><h2>المنتجات</h2><div id="products" class="scroll">جارٍ التحميل...</div></section>
+<section class="panel"><h2>المنتجات</h2><button id="restoreFreeFire" type="button">استعادة باقات Free Fire الافتراضية</button><div id="products" class="scroll">جارٍ التحميل...</div></section>
 <section class="panel"><h2>الطلبات</h2><div id="orders" class="scroll">جارٍ التحميل...</div><div id="orderPager" class="row" style="justify-content:center;align-items:center;margin-top:12px"></div></section>
 </section></main>
 <script type="module">
@@ -51,6 +51,21 @@ const fieldTemplates={
  canva:[["accountEmail","البريد المسجل في Canva","name@example.com","في Canva اضغط صورة الحساب > Your account؛ راجع البريد المرتبط بالحساب.",true],["plan","الخطة المطلوبة","مثال: Pro / Teams","اكتب اسم الخطة أو المدة التي تريدها.",true]],
  chatgpt:[["accountEmail","البريد المسجل في ChatGPT","name@example.com","في ChatGPT افتح Settings > Account لمعرفة البريد. إذا سجلت عبر Google أو Apple استخدم نفس طريقة الدخول.",true],["plan","الخطة المطلوبة","مثال: Plus / Pro","حدد الخطة المطلوبة والمدة إن كانت متاحة.",true]],
  ai_other:[["accountEmail","البريد المسجل في التطبيق","name@example.com","افتح إعدادات الحساب داخل التطبيق وابحث عن البريد أو Account details.",true],["serviceDetails","اسم التطبيق والخطة","اكتب التطبيق والخطة المطلوبة","اكتب اسم التطبيق والخطة أو الخدمة التي تريدها.",true]]
+};
+$("restoreFreeFire").onclick=async()=>{
+ const btn=$("restoreFreeFire"),msg=$("productMsg");btn.disabled=true;
+ try{
+  const snap=await getDocs(collection(db,"products"));
+  const existing=snap.docs.filter(d=>(d.data().category||"freefire")==="freefire");
+  if(existing.length){msg.textContent="توجد بالفعل "+existing.length+" باقة Free Fire في قاعدة البيانات. لم نضف نسخاً مكررة. راجع حالتها من جدول المنتجات وأظهر الباقات المخفية.";return}
+  const packs=[["110 جوهرة",3600,55],["231 جوهرة",7500,115],["583 جوهرة",18000,280],["1180 جوهرة",35500,550],["2420 جوهرة",70500,1100],["عضوية أسبوعية",8600,120],["عضوية شهرية",40500,530]];
+  for(const [name,sdg,egp] of packs){
+   await addDoc(collection(db,"products"),{name,sdg,egp,category:"freefire",imageUrl:"",active:true,customerFields:[{key:"playerID",label:"Player ID",placeholder:"مثال: 123456789",help:"افتح Free Fire ثم اضغط صورة الملف الشخصي أعلى الشاشة؛ ستجد UID أسفل اسمك.",required:true}],createdAt:serverTimestamp()});
+  }
+  msg.textContent="تمت استعادة 7 باقات Free Fire بنجاح. حدّث صفحة المتجر للتأكد من ظهورها.";
+  await loadProducts();
+ }catch(e){msg.textContent="تعذرت استعادة الباقات: "+(e.message||"خطأ غير معروف")}
+ finally{btn.disabled=false}
 };
 function fieldsToText(fields){return (fields||[]).map(x=>[x.key,x.label,x.placeholder,x.help,x.required!==false].join("|")).join("\n")}
 function parseFields(){const allowed=new Set(["playerID","characterUID","epicAccountID","codmUID","codmPlayerID","accountEmail","plan","serviceDetails"]);const rows=$("customerFields").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!rows.length)throw new Error("أضف حقول بيانات العميل.");const parsed=rows.map(line=>{const p=line.split("|");if(p.length!==5||!allowed.has(p[0])||!p[1].trim()||!p[3].trim())throw new Error("صيغة الحقل غير صحيحة أو المفتاح غير مدعوم: "+line);return {key:p[0],label:p[1].slice(0,60),placeholder:p[2].slice(0,100),help:p[3].slice(0,300),required:p[4].trim().toLowerCase()==="true"}});const requiredByCategory={freefire:["playerID"],pubg:["characterUID"],fortnite:["epicAccountID"],codm:["codmPlayerID"],canva:["accountEmail","plan"],chatgpt:["accountEmail","plan"],ai_other:["accountEmail","serviceDetails"]};const allowedByCategory={...requiredByCategory,codm:["codmPlayerID","codmUID"]};const keys=parsed.map(x=>x.key);if(new Set(keys).size!==keys.length)throw new Error("لا تكرر مفتاح الحقل نفسه.");if(keys.some(k=>!(allowedByCategory[$("category").value]||[]).includes(k)))throw new Error("هذا الحقل لا يناسب القسم المختار.");if(!(requiredByCategory[$("category").value]||[]).every(k=>keys.includes(k)))throw new Error("لا تحذف حقول الخدمة الأساسية. يمكنك تعديل الاسم والشرح ومكان العثور على البيانات فقط.");if(parsed.some(x=>x.required===false&&(requiredByCategory[$("category").value]||[]).includes(x.key)))throw new Error("حقول الخدمة الأساسية يجب أن تظل إلزامية.");return parsed}
