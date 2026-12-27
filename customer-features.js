@@ -70,13 +70,21 @@ const productBox=$("products");if(productBox){const addFavs=()=>productBox.query
  const policy=document.createElement("section");policy.className="info-section";policy.innerHTML="<h2>سياسة الخصوصية</h2><p>نستخدم بيانات الحساب والطلب لمعالجة طلباتك وعرض حالتها. لا نطلب كلمة مرور اللعبة أو كلمات المرور الشخصية.</p><h2>الشروط والأحكام</h2><p>تأكد من صحة Player ID وبيانات الطلب. يبدأ التنفيذ بعد مراجعة الطلب وتأكيد الدفع، وقد تختلف مدة التنفيذ حسب الخدمة.</p>";pages.info.appendChild(policy);
  const reviewBox=document.createElement("section");
  reviewBox.className="info-section store-review";
- reviewBox.innerHTML='<h3>شاركنا رأيك</h3><label for="storeRating">تقييمك للمتجر</label><select id="storeRating"><option value="5">⭐⭐⭐⭐⭐ — ممتاز</option><option value="4">⭐⭐⭐⭐ — جيد جداً</option><option value="3">⭐⭐⭐ — جيد</option><option value="2">⭐⭐ — يحتاج تحسين</option><option value="1">⭐ — غير راضٍ</option></select><label for="storeReviewText">ملاحظاتك (اختياري)</label><textarea id="storeReviewText" rows="4" maxlength="700" placeholder="اكتب رأيك أو اقتراحك لتطوير المتجر..."></textarea><button type="button" id="sendStoreReview">إرسال التقييم عبر واتساب</button><p class="muted">سيُفتح واتساب برسالة تحتوي على تقييمك لتأكيد إرسالها.</p>';
+ reviewBox.innerHTML='<h3>شاركنا رأيك</h3><p class="muted">أرسل تقييمك مباشرةً إلى إدارة المتجر. لن يظهر التقييم للزوار، وستراجعه الإدارة أولاً.</p><label for="storeRating">تقييمك للمتجر</label><select id="storeRating"><option value="5">⭐⭐⭐⭐⭐ — ممتاز</option><option value="4">⭐⭐⭐⭐ — جيد جداً</option><option value="3">⭐⭐⭐ — جيد</option><option value="2">⭐⭐ — يحتاج تحسين</option><option value="1">⭐ — غير راضٍ</option></select><label for="storeReviewText">ملاحظاتك (اختياري)</label><textarea id="storeReviewText" rows="4" maxlength="700" placeholder="اكتب رأيك أو اقتراحك لتطوير المتجر..."></textarea><button type="button" id="sendStoreReview">إرسال التقييم للإدارة</button><p class="muted" id="storeReviewStatus" role="status"></p>';
  pages.reviews.appendChild(reviewBox);
- reviewBox.querySelector("#sendStoreReview").addEventListener("click",()=>{
-  const rating=reviewBox.querySelector("#storeRating").value;
-  const comment=reviewBox.querySelector("#storeReviewText").value.trim();
-  const message="تقييم متجر Arena TopUp\nالتقييم: "+"⭐".repeat(Number(rating))+" ("+rating+"/5)\nالملاحظات: "+(comment||"بدون ملاحظات");
-  window.open("https://wa.me/201035179385?text="+encodeURIComponent(message),"_blank","noopener");
+ reviewBox.querySelector("#sendStoreReview").addEventListener("click",async()=>{
+  const btn=reviewBox.querySelector("#sendStoreReview"),status=reviewBox.querySelector("#storeReviewStatus"),activeUser=auth.currentUser;
+  if(!activeUser||!activeUser.emailVerified){status.textContent="سجّل الدخول بحساب موثّق أولاً حتى نتمكن من استقبال تقييمك.";return}
+  const rating=Number(reviewBox.querySelector("#storeRating").value),comment=reviewBox.querySelector("#storeReviewText").value.trim();
+  if(!Number.isInteger(rating)||rating<1||rating>5){status.textContent="اختر تقييماً صحيحاً من نجمة إلى خمس نجوم.";return}
+  if(comment.length>700){status.textContent="الملاحظات طويلة أكثر من المسموح.";return}
+  btn.disabled=true;status.textContent="جارٍ إرسال تقييمك إلى الإدارة...";
+  try{
+   await addDoc(collection(db,"storeReviews"),{userId:activeUser.uid,customerName:activeUser.displayName||activeUser.email||"عميل",customerEmail:activeUser.email||"",rating,comment,status:"pending",createdAt:serverTimestamp()});
+   reviewBox.querySelector("#storeReviewText").value="";
+   status.textContent="تم إرسال تقييمك بنجاح. سيظهر في لوحة الإدارة بانتظار المراجعة.";
+  }catch(e){console.error(e);status.textContent="تعذر إرسال التقييم: "+(e.message||"خطأ غير معروف")}
+  finally{btn.disabled=false}
  });
  const links=Array.from(document.querySelectorAll(".site-sidebar a[data-page]"));let currentPage="home",pageHistory=[];
  function showPage(key,updateHash=true){
