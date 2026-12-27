@@ -58,7 +58,7 @@ button:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
 .page-view{display:none;animation:pageIn .18s ease}.page-view.active{display:block}.page-heading{color:#f5c542;margin:8px 0 18px;font-size:26px}.page-description{color:#9caec2;margin:-10px 0 18px}.site-sidebar a.active{background:linear-gradient(135deg,#3a2b0d,#211a0c);border-color:#d4a017;color:#f5d76e}.page-view>.cart,.page-view>.info-section{margin-top:14px}.page-view .hub{max-width:none;margin:0;padding:0;border:0;background:transparent;box-shadow:none}.page-view .hubcard{margin:0 0 14px}.page-view .hubgrid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}@keyframes pageIn{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:none}}@media(max-width:760px){.page-heading{font-size:23px}}
 </style></head>
 <body>
-<button class="menu-toggle" id="menuToggle" type="button" aria-label="فتح القائمة" aria-expanded="false">☰</button><aside class="site-sidebar" id="siteSidebar" aria-label="القائمة الرئيسية"><div class="brand">🎮 Arena TopUp</div><a href="#page-home" data-page="home">🏠 الرئيسية</a><a href="#page-products" data-page="products">🎮 باقات الألعاب</a><a href="#page-subscriptions" data-page="subscriptions">💎 الاشتراكات الرقمية</a><a href="#page-cart" data-page="cart">🛒 سلة الطلبات</a><a href="#page-account" data-page="account">👤 حسابي</a><a href="#page-orders" data-page="orders">📦 طلباتي والفواتير</a><a href="#page-support" data-page="support">💬 مركز الدعم</a><a href="#page-loyalty" data-page="loyalty">⭐ نقاط الولاء</a><a href="#page-info" data-page="info">ℹ️ معلومات المتجر</a><a href="#openAccount" id="sidebarAccount">🔐 تسجيل الدخول</a></aside><header id="home"><button class="account-trigger" id="openAccount" type="button">👤 تسجيل الدخول</button><h1>🎮 Arena TopUp</h1><div class="sub">شحن ألعاب وبطاقات — سريع وسهل</div></header>
+<button class="menu-toggle" id="menuToggle" type="button" aria-label="فتح القائمة" aria-expanded="false">☰</button><aside class="site-sidebar" id="siteSidebar" aria-label="القائمة الرئيسية"><div class="brand">🎮 Arena TopUp</div><a href="#page-home" data-page="home">🏠 الرئيسية</a><a href="#page-cart" data-page="cart">🛒 سلة الطلبات</a><a href="#page-account" data-page="account">👤 حسابي</a><a href="#page-orders" data-page="orders">📦 طلباتي والفواتير</a><a href="#page-support" data-page="support">💬 مركز الدعم</a><a href="#page-loyalty" data-page="loyalty">⭐ نقاط الولاء</a><a href="#page-info" data-page="info">ℹ️ معلومات المتجر</a><a href="#openAccount" id="sidebarAccount">🔐 تسجيل الدخول</a></aside><header id="home"><button class="account-trigger" id="openAccount" type="button">👤 تسجيل الدخول</button><h1>🎮 Arena TopUp</h1><div class="sub">شحن ألعاب وبطاقات — سريع وسهل</div></header>
 <main class="wrap">
 <section class="hero"><h2>اختَر باقتك واشحن <span class="green">بسهولة</span></h2><div class="muted">اختر العملة، أضف الباقات للسلة، ثم أرسل طلبك.</div></section>
 <div class="features"><div class="feature">⚡ خدمة طلبات سهلة</div><div class="feature">🔒 لا نطلب كلمة مرور اللعبة</div></div>
@@ -68,7 +68,7 @@ button:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
 <div id="products" class="grid"><p class="muted">جارٍ تحميل المنتجات...</p></div>
 <section class="cart" id="cart">
 <h2>🛒 سلة الطلبات</h2><div id="cartItems" class="muted">السلة فارغة</div><div id="total" class="total">الإجمالي: 0 SDG</div>
-<input id="playerId" placeholder="Player ID" maxlength="80">
+<div id="checkoutDetails" hidden><input id="playerId" placeholder="Player ID" maxlength="80">
 <select id="payment"><option value="بنكك">بنكك</option><option value="ماي كاشي">ماي كاشي</option><option value="برافو">برافو</option><option value="فوري" disabled>فوري — قريباً</option><option value="أوكاش" disabled>أوكاش — قريباً</option><option value="مصرفك" disabled>مصرفك — قريباً</option></select>
 <div class="info-section" id="paymentDetails" style="margin:10px 0"><h3 style="color:#f5c542;margin-top:0">بيانات التحويل</h3><div id="paymentAccount"></div><p class="muted">حوّل المبلغ الإجمالي كما هو، ثم أدخل رقم العملية وأرفق صورة الإيصال. لا يُعد الطلب مدفوعاً إلا بعد مراجعة الإدارة.</p></div>
 <input id="paymentAmount" type="number" min="1" step="1" placeholder="المبلغ الذي حوّلته">
@@ -77,7 +77,7 @@ button:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
 <input id="receiptImage" type="file" accept="image/jpeg,image/png,image/webp">
 <p class="muted" id="receiptHint">سيتم ضغط الصورة تلقائياً قبل حفظها مع الطلب.</p>
 <input id="notes" placeholder="ملاحظات إضافية (اختياري)" maxlength="300">
-<button id="send" style="width:100%">تأكيد الطلب وإصدار الفاتورة</button><div id="status" class="status" role="status"></div>
+<button id="send" style="width:100%">تأكيد الطلب وإصدار الفاتورة</button><div id="status" class="status" role="status"></div></div>
 </section></main>
 <footer>© <span id="year"></span> Arena TopUp</footer>
 <script type="module">
@@ -118,14 +118,14 @@ function renderProducts(){
  const cur=$("currency").value, term=$("search").value.trim().toLowerCase();
  const shown=products.filter(p=>p.active!==false && p.name.toLowerCase().includes(term));
  $("products").innerHTML=shown.length?shown.map((p,i)=>`<article class="product"><div><b>${escapeHtml(p.name)}</b><span class="muted">${money(cur==="SDG"?p.sdg:p.egp)} ${cur}</span></div><button data-index="${i}">إضافة</button></article>`).join(""):'<p class="muted">لا توجد باقات مطابقة.</p>';
- $("products").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{const p=shown[Number(b.dataset.index)];cart.push({productId:p.id,name:p.name,sdg:p.sdg,egp:p.egp});renderCart()}));
+ $("products").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{const p=shown[Number(b.dataset.index)];cart.push({productId:p.id,name:p.name,sdg:p.sdg,egp:p.egp});renderCart();document.querySelector('.site-sidebar a[data-page="cart"]')?.click()}));
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function renderCart(){
  const cur=$("currency").value;let sum=0;
  $("cartItems").innerHTML=cart.length?cart.map((p,i)=>{sum+=Number(cur==="SDG"?p.sdg:p.egp);return `<div class="line">${escapeHtml(p.name)} — ${money(cur==="SDG"?p.sdg:p.egp)} ${cur} <button data-remove="${i}" style="float:left;padding:4px 9px">حذف</button></div>`}).join(""):"السلة فارغة";
  $("cartItems").querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{cart.splice(+b.dataset.remove,1);renderCart()}));
- $("total").textContent=`الإجمالي: ${money(sum)} ${cur}`;$("paymentAmount").value=sum||"";return sum;
+ $("total").textContent=`الإجمالي: ${money(sum)} ${cur}`;$("paymentAmount").value=sum||"";const checkout=$("checkoutDetails");if(checkout)checkout.hidden=!cart.length;return sum;
 }
 $("currency").addEventListener("change",()=>{renderProducts();renderCart()});$("search").addEventListener("input",renderProducts);
 let currentUser=null, stopOrdersListener=null;
