@@ -224,6 +224,23 @@ service cloud.firestore {
     }
 
 
+    match /adminActivity/{activityId} {
+      allow read: if isStoreAdmin();
+      allow create: if isStoreAdmin()
+        && request.resource.data.keys().hasAll(['action','targetId','summary','actorEmail','createdAt'])
+        && request.resource.data.keys().hasOnly(['action','targetId','summary','actorEmail','createdAt'])
+        && request.resource.data.action is string
+        && request.resource.data.action.size() >= 1
+        && request.resource.data.action.size() <= 80
+        && request.resource.data.targetId is string
+        && request.resource.data.targetId.size() <= 140
+        && request.resource.data.summary is string
+        && request.resource.data.summary.size() <= 240
+        && request.resource.data.actorEmail == request.auth.token.email
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
     match /loyaltyLedger/{entryId} {
       allow read: if isStoreAdmin() || (verifiedCustomer() && resource.data.userId == request.auth.uid);
       allow create: if isStoreAdmin()
